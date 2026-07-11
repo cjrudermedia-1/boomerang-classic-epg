@@ -16,8 +16,7 @@ EPG_URL = "https://cjrudermedia-1.github.io/boomerang-classic-epg/epg.xml"
 
 SCHEDULE_TIMEZONE = "America/Chicago"
 
-# TiviMate showed the generated guide two hours ahead after the previous +1 setting.
-# This value moves the published EPG one hour earlier than the source schedule.
+# Keep the timing adjustment currently being used for TiviMate.
 EPG_TIME_SHIFT_HOURS = -1
 
 HOURS_AHEAD = 48
@@ -37,15 +36,21 @@ def get_page_html(title):
     }
 
     headers = {
-        "User-Agent": "boomerang-classic-epg-builder/1.2"
+        "User-Agent": "boomerang-classic-epg-builder/1.3"
     }
 
-    response = requests.get(WIKI_API, params=params, headers=headers, timeout=30)
+    response = requests.get(
+        WIKI_API,
+        params=params,
+        headers=headers,
+        timeout=30,
+    )
     response.raise_for_status()
 
     data = response.json()
 
     if "error" in data:
+        print(f"Skipping unavailable schedule page: {title}")
         return ""
 
     return data["parse"]["text"]["*"]
@@ -70,13 +75,44 @@ def parse_time_to_24_hour(time_text):
     return hour, minute
 
 
+def parse_span_value(value):
+    """
+    Convert a rowspan or colspan attribute into a safe positive integer.
+
+    Examples:
+        "4" becomes 4
+        '4""' becomes 4
+        an empty or missing value becomes 1
+    """
+    if value is None:
+        return 1
+
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else ""
+
+    raw_value = str(value).strip()
+    match = re.search(r"\d+", raw_value)
+
+    if not match:
+        return 1
+
+    parsed_value = max(1, int(match.group(0)))
+
+    if raw_value != str(parsed_value):
+        print(
+            f"Warning: cleaned malformed table span "
+            f"{raw_value!r} to {parsed_value}"
+        )
+
+    return parsed_value
+
+
 def extract_table_grid(table):
     """
-    Return a list of rows with rowspan and colspan expanded.
+    Return table rows with rowspan and colspan values expanded.
 
-    Fandom schedule tables sometimes use rowspans for the Show column.
-    Without expanding those rowspans, continuation rows can shift left and
-    the episode text can be mistaken for the show title.
+    Expanding rowspans keeps continuation episode rows aligned with
+    their correct show title.
     """
     grid = []
     active_rowspans = {}
@@ -98,8 +134,10 @@ def extract_table_grid(table):
                 col_index += 1
 
             text = cell.get_text(" ", strip=True)
-            rowspan = int(cell.get("rowspan", 1) or 1)
-            colspan = int(cell.get("colspan", 1) or 1)
+
+            # These now safely handle malformed values such as '4""'.
+            rowspan = parse_span_value(cell.get("rowspan"))
+            colspan = parse_span_value(cell.get("colspan"))
 
             for offset in range(colspan):
                 row.append(text)
@@ -187,11 +225,7 @@ def get_schedule_rows_for_date(date_obj):
 
 def merge_repeated_blocks(rows):
     """
-    Merge adjacent identical rows.
-
-    This keeps long movies from showing as several separate 30-minute entries
-    when the site repeats the same title through a rowspan. It does not merge
-    continuation episodes because those have different subtitles.
+    Remove adjacent duplicate rows while retaining separate episode entries.
     """
     merged = []
 
@@ -219,10 +253,15 @@ def build_epg():
 
     all_rows = []
 
-    # Pull yesterday through the next 4 days so shifted times around midnight are covered.
+    # Pull yesterday through four days ahead so shifted times around
+    # midnight still cover the next 48 hours.
     for day_offset in range(-1, 5):
         date_obj = (now + timedelta(days=day_offset)).date()
-        all_rows.extend(get_schedule_rows_for_date(date_obj))
+        page_rows = get_schedule_rows_for_date(date_obj)
+
+        print(f"{date_obj}: found {len(page_rows)} schedule rows")
+
+        all_rows.extend(page_rows)
 
     all_rows.sort(key=lambda row: row["start"])
     all_rows = merge_repeated_blocks(all_rows)
@@ -235,6 +274,8 @@ def build_epg():
     channel = ET.SubElement(tv, "channel", {"id": CHANNEL_ID})
     ET.SubElement(channel, "display-name").text = CHANNEL_NAME
     ET.SubElement(channel, "icon", {"src": CHANNEL_ICON})
+
+    programme_count = 0
 
     for index, row in enumerate(all_rows):
         start = row["start"]
@@ -259,15 +300,38 @@ def build_epg():
             "channel": CHANNEL_ID,
         })
 
-        ET.SubElement(programme, "title", {"lang": "en"}).text = row["show"]
+        ET.SubElement(
+            programme,
+            "title",
+            {"lang": "en"},
+        ).text = row["show"]
 
         if row["episode"]:
-            ET.SubElement(programme, "sub-title", {"lang": "en"}).text = row["episode"]
-            ET.SubElement(programme, "desc", {"lang": "en"}).text = row["episode"]
+            ET.SubElement(
+                programme,
+                "sub-title",
+                {"lang": "en"},
+            ).text = row["episode"]
+
+            ET.SubElement(
+                programme,
+                "desc",
+                {"lang": "en"},
+            ).text = row["episode"]
+
+        programme_count += 1
+
+    if programme_count == 0:
+        raise RuntimeError(
+            "No programme entries were generated. "
+            "Check whether the Fandom schedule pages are available."
+        )
 
     tree = ET.ElementTree(tv)
     ET.indent(tree, space="  ", level=0)
     tree.write("epg.xml", encoding="utf-8", xml_declaration=True)
+
+    print(f"Successfully generated {programme_count} EPG entries.")
 
 
 if __name__ == "__main__":

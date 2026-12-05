@@ -30,5 +30,25 @@ class MonitorTests(unittest.TestCase):
         self.assertNotEqual(a.splitlines()[0], b.splitlines()[0])
         self.assertEqual(a.splitlines()[-1], b.splitlines()[-1])
 
+    def test_discovery_continues_after_invalid_listing_candidate(self):
+        first = '<a href="/vold-boomerang-classic-247.html">Boomerang Classic 24/7</a>'
+        second = '<a href="/vnew-boomerang-classic-247.html">Boomerang Classic 24/7</a>'
+        with patch.object(monitor, "fetch", side_effect=[first, second]), patch.object(monitor, "resolve", side_effect=[ValueError("not live"), ("master", {"page": "new"})]) as resolve:
+            self.assertEqual(monitor.discover({})[1]["page"], "new")
+            self.assertEqual(resolve.call_count, 2)
+
+    def test_discovery_preserves_listing_errors(self):
+        with patch.object(monitor, "fetch", side_effect=RuntimeError("403 Forbidden")), patch.object(monitor, "resolve", side_effect=RuntimeError("403 Forbidden")):
+            with self.assertRaisesRegex(RuntimeError, "livestreams: 403 Forbidden"):
+                monitor.discover({})
+
+    def test_media_edge_includes_segment_durations(self):
+        body = "#EXTM3U\n#EXT-X-PROGRAM-DATE-TIME:2026-12-05T21:00:00Z\n#EXTINF:4.5,\na.ts\n#EXTINF:2,\nb.ts\n"
+        self.assertEqual(monitor.media_edge(body), datetime(2026, 12, 5, 21, 0, 6, 500000, tzinfo=timezone.utc))
+
+    def test_media_edge_requires_timestamp(self):
+        with self.assertRaises(ValueError):
+            monitor.media_edge("#EXTM3U\n#EXTINF:2,\na.ts")
+
 if __name__ == "__main__":
     unittest.main()

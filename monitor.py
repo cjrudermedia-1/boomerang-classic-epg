@@ -1,6 +1,7 @@
 """Resolve only Jpuffle5's live Boomerang Classic broadcast and maintain XMLTV."""
 import hashlib
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -99,6 +100,29 @@ def canonical_master(url, body):
         raise ValueError("Master has no variants")
     return "\n".join(result) + "\n", variants
 
+def media_edge(body):
+    """Find the end of the final complete segment, not the last DVR anchor."""
+    edge = None
+    duration = None
+    for raw in body.splitlines():
+        line = raw.strip()
+        if line.startswith("#EXT-X-PROGRAM-DATE-TIME:"):
+            edge = datetime.fromisoformat(line.split(":", 1)[1].replace("Z", "+00:00"))
+            if edge.tzinfo is None:
+                raise ValueError("Live edge timestamp lacks timezone")
+        elif line.startswith("#EXTINF:"):
+            duration = float(line.split(":", 1)[1].split(",", 1)[0])
+            if not 0 < duration <= 120:
+                raise ValueError("Invalid media segment duration")
+        elif line and not line.startswith("#"):
+            if edge is not None and duration is not None:
+                edge += timedelta(seconds=duration)
+            duration = None
+    if edge is None:
+        raise ValueError("No timestamp evidence for recent live segments")
+    return edge
+
+
 def validate_media(url):
     body = fetch(url)
     if not body.lstrip().startswith("#EXTM3U") or "#EXT-X-ENDLIST" in body or "#EXTINF:" not in body:
@@ -106,11 +130,9 @@ def validate_media(url):
     segments = [x.strip() for x in body.splitlines() if x.strip() and not x.startswith("#")]
     if not segments or not safe_url(urljoin(url, segments[-1])):
         raise ValueError("No safe live media segment")
-    dates = re.findall(r"^#EXT-X-PROGRAM-DATE-TIME:(.+)$", body, re.M)
-    if dates:
-        edge = datetime.fromisoformat(dates[-1].strip().replace("Z", "+00:00"))
-        if abs((now() - edge).total_seconds()) > 300:
-            raise ValueError("Live edge timestamp is stale or invalid")
+    edge = media_edge(body)
+    if abs((now() - edge).total_seconds()) > 300:
+        raise ValueError("Live edge timestamp is stale or invalid")
     probe = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-rw_timeout", "12000000",
         "-live_start_index", "-2", "-i", url, "-map", "0:v:0", "-t", "3",
         "-progress", "pipe:1", "-f", "null", "-"], capture_output=True, text=True, timeout=35)
@@ -145,28 +167,37 @@ def resolve(page, known_embed=None):
     raise ValueError("No playable live variant: " + "; ".join(errors))
 
 def discover(state):
-    candidates = []
+    seen, errors = set(), []
+
+    def try_pages(pages):
+        for page in pages:
+            if not page or page in seen or len(seen) >= 12:
+                continue
+            seen.add(page)
+            try:
+                if page == state.get("page") and state.get("embed"):
+                    return resolve(page, state["embed"])
+                return resolve(page)
+            except Exception as exc:
+                errors.append(f"{page}: {exc}")
+        return None
+
+    # A listing containing only invalid candidates must not stop discovery.
     for listing in (PROFILE + "/livestreams", PROFILE, "https://openrss.org/rumble.com/user/Jpuffle5/livestreams"):
         try:
-            for page in discover_pages(fetch(listing)):
-                if page not in candidates:
-                    candidates.append(page)
+            pages = discover_pages(fetch(listing))
         except Exception as exc:
+            errors.append(f"{listing}: {exc}")
             print("::warning::Listing unavailable:", exc)
-        if candidates:
-            break
-    for page in (state.get("page"), SEED):
-        if page and page not in candidates:
-            candidates.append(page)
-    errors = []
-    for page in candidates[:12]:
-        try:
-            if page == state.get("page") and state.get("embed"):
-                return resolve(page, state["embed"])
-            return resolve(page)
-        except Exception as exc:
-            errors.append(f"{page}: {exc}")
+            continue
+        selected = try_pages(pages)
+        if selected:
+            return selected
+    selected = try_pages((state.get("page"), SEED))
+    if selected:
+        return selected
     raise RuntimeError("No validated Boomerang Classic broadcast: " + "; ".join(errors))
+
 
 def guide_coverage(data, at=None):
     at = at or now()
@@ -212,10 +243,15 @@ def make_playlist(guide):
 def main():
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     problems = []
+    discovery_health = "failed"
+    playback_health = "unverified"
+    guide_health = "unverified"
     try:
         master, selected = discover(state)
         write_if_changed(MASTER, master.encode())
         state.update(selected)
+        discovery_health = "validated"
+        playback_health = "validated"
         print("Validated live playback:", selected["page"])
     except Exception as exc:
         problems.append("Stream discovery: " + str(exc))
@@ -225,6 +261,7 @@ def main():
             for variant in reversed(variants):
                 try:
                     validate_media(variant)
+                    playback_health = "validated (last known source)"
                     print("Last known HLS still decodes; discovery remains degraded.")
                     break
                 except Exception:
@@ -232,6 +269,7 @@ def main():
             else:
                 raise ValueError("Last known HLS variants failed validation")
         except Exception as fallback_exc:
+            playback_health = "failed"
             problems.append("Last known HLS: " + str(fallback_exc))
     try:
         previous = datetime.fromisoformat(state["guide_updated"])
@@ -241,7 +279,6 @@ def main():
         refresh = True
     if refresh:
         # Build in a temporary directory so a bad scrape never replaces the last good guide.
-        import os
         cwd = Path.cwd()
         try:
             with tempfile.TemporaryDirectory() as tmp:
@@ -258,11 +295,23 @@ def main():
         except Exception as exc:
             problems.append("EPG refresh: " + str(exc))
     try:
-        guide_coverage(GUIDE.read_bytes())
+        end = guide_coverage(GUIDE.read_bytes())
+        guide_health = "validated through " + end.isoformat()
         write_if_changed(PLAYLIST, make_playlist(GUIDE.read_bytes()))
     except Exception as exc:
+        guide_health = "failed"
         problems.append("Published EPG: " + str(exc))
     write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
+    health = (
+        f"Discovery: {discovery_health}\n"
+        f"Playback: {playback_health}\n"
+        f"XMLTV: {guide_health}\n"
+    )
+    print(health)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            summary.write("## Independent Boomerang health checks\n\n")
+            summary.write("\n".join("- " + line for line in health.splitlines()) + "\n")
     for problem in problems:
         print("::error::" + problem)
     Path("monitor-errors.txt").write_text("\n".join(problems))

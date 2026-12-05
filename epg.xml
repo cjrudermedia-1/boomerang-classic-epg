@@ -4,11 +4,6 @@
     <display-name>Boomerang Classic</display-name>
     <icon src="http://drewlive2423.duckdns.org:9000/Logos/Boomerang.png" />
   </channel>
-  <programme start="20261205140000 -0600" stop="20261205143000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Snooper and Blabber</title>
-    <sub-title lang="en">Eenie, Genie, Minie, Mo! / Wild Man, Wild! / Observant Servants</sub-title>
-    <desc lang="en">Eenie, Genie, Minie, Mo! / Wild Man, Wild! / Observant Servants</desc>
-  </programme>
   <programme start="20261205143000 -0600" stop="20261205150000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Yogi's Treasure Hunt</title>
     <sub-title lang="en">There's No Place Like Nome</sub-title>

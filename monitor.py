@@ -117,8 +117,14 @@ def validate_media(url):
     if probe.returncode or not any(int(x) > 0 for x in re.findall(r"^frame=(\d+)", probe.stdout, re.M)):
         raise ValueError("FFmpeg could not decode live video")
 
-def resolve(page):
-    embed = embed_id(fetch(page))
+def resolve(page, known_embed=None):
+    try:
+        embed = embed_id(fetch(page))
+    except Exception:
+        if not known_embed:
+            raise
+        print("::warning::Video page unavailable; checking saved public embed metadata")
+        embed = known_embed
     data = json.loads(fetch("https://rumble.com/embedJS/u3/?request=video&ver=2&v=" + embed))
     if not title_matches(data.get("title", "")) or data.get("author", {}).get("name", "").casefold() != "jpuffle5":
         raise ValueError("Wrong broadcaster or title")
@@ -140,7 +146,7 @@ def resolve(page):
 
 def discover(state):
     candidates = []
-    for listing in (PROFILE + "/livestreams", PROFILE):
+    for listing in (PROFILE + "/livestreams", PROFILE, "https://openrss.org/rumble.com/user/Jpuffle5/livestreams"):
         try:
             for page in discover_pages(fetch(listing)):
                 if page not in candidates:
@@ -155,6 +161,8 @@ def discover(state):
     errors = []
     for page in candidates[:12]:
         try:
+            if page == state.get("page") and state.get("embed"):
+                return resolve(page, state["embed"])
             return resolve(page)
         except Exception as exc:
             errors.append(f"{page}: {exc}")
@@ -210,7 +218,21 @@ def main():
         state.update(selected)
         print("Validated live playback:", selected["page"])
     except Exception as exc:
-        problems.append("Stream: " + str(exc))
+        problems.append("Stream discovery: " + str(exc))
+        # Separately verify the last known master, even if Rumble blocks page metadata.
+        try:
+            _, variants = canonical_master(state["rumble_hls"], MASTER.read_text())
+            for variant in reversed(variants):
+                try:
+                    validate_media(variant)
+                    print("Last known HLS still decodes; discovery remains degraded.")
+                    break
+                except Exception:
+                    continue
+            else:
+                raise ValueError("Last known HLS variants failed validation")
+        except Exception as fallback_exc:
+            problems.append("Last known HLS: " + str(fallback_exc))
     try:
         previous = datetime.fromisoformat(state["guide_updated"])
         refresh = now() - previous >= timedelta(minutes=55)

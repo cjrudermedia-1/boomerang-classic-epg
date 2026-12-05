@@ -1,0 +1,251 @@
+"""Resolve only Jpuffle5's live Boomerang Classic broadcast and maintain XMLTV."""
+import hashlib
+import json
+import re
+import subprocess
+import tempfile
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from urllib.parse import urljoin, urlparse, unquote
+
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+from bs4 import BeautifulSoup
+import xml.etree.ElementTree as ET
+import build_epg
+
+RAW = "https://raw.githubusercontent.com/cjrudermedia-1/boomerang-classic-epg/main"
+PROFILE = "https://rumble.com/user/Jpuffle5"
+SEED = "https://rumble.com/v7j98bg-boomerang-classic-247.html"
+ID = build_epg.CHANNEL_ID
+STATE = Path("state.json")
+GUIDE = Path("epg.xml")
+MASTER = Path("live.m3u8")
+PLAYLIST = Path("playlist.m3u")
+SESSION = requests.Session()
+SESSION.headers.update({"User-Agent": "Mozilla/5.0 (compatible; BoomerangGuideMonitor/1.0)"})
+SESSION.mount("https://", HTTPAdapter(max_retries=Retry(total=2, backoff_factor=1,
+    status_forcelist=[429, 500, 502, 503, 504], allowed_methods=["GET"])))
+
+def now():
+    return datetime.now(timezone.utc)
+
+def fetch(url):
+    response = SESSION.get(url, timeout=(8, 25))
+    response.raise_for_status()
+    return response.text
+
+def title_matches(title):
+    return bool(re.fullmatch(r"boomerang\s+classic(?:\s*[-–:|]?\s*(?:24\s*/\s*7|live|livestream|stream))*", title.strip(), re.I))
+
+def safe_url(url):
+    p = urlparse(url)
+    return p.scheme == "https" and (p.hostname == "rumble.com" or
+        (p.hostname or "").endswith(".rumble.cloud") or
+        (p.hostname or "").endswith(".rumble.com")) and not p.username and not p.password
+
+def page_url(url):
+    p = urlparse(urljoin(PROFILE, url))
+    if p.hostname == "rumble.com" and re.fullmatch(r"/v[a-z0-9]+-[^/]+\.html", p.path):
+        return "https://rumble.com" + p.path
+    return None
+
+def discover_pages(html):
+    soup = BeautifulSoup(html, "html.parser")
+    found = []
+    for card in soup.select("[video-title][url]"):
+        if title_matches(card.get("video-title", "")) and card.get("creator-name", "Jpuffle5").casefold() == "jpuffle5":
+            page = page_url(card["url"])
+            if page and page not in found:
+                found.append(page)
+    for link in soup.select("a[href]"):
+        page = page_url(link["href"])
+        if page and ("boomerang-classic" in page or title_matches(link.get_text(" ", strip=True))) and page not in found:
+            found.append(page)
+    return found
+
+def embed_id(html):
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup.select('link[type="application/json+oembed"]'):
+        match = re.search(r"/embed/(v[a-z0-9]+)(?:/|$)", unquote(tag.get("href", "")))
+        if match:
+            return match.group(1)
+    match = re.search(r'(?:rumble\.com/embed/|["\x27]video["\x27]\s*:\s*["\x27])(v[a-z0-9]+)', html)
+    if not match:
+        raise ValueError("No Rumble embed ID")
+    return match.group(1)
+
+def canonical_master(url, body):
+    if not safe_url(url) or not body.lstrip().startswith("#EXTM3U") or "#EXT-X-ENDLIST" in body:
+        raise ValueError("Not a live Rumble HLS master")
+    if "#EXT-X-STREAM-INF:" not in body:
+        raise ValueError("Expected a master with live variants")
+    variants, result = [], []
+    for line in body.splitlines():
+        line = line.strip()
+        def absolute(path):
+            value = urljoin(url, path)
+            if not safe_url(value):
+                raise ValueError("Unexpected HLS host")
+            return value
+        if line and not line.startswith("#"):
+            line = absolute(line)
+            variants.append(line)
+        elif line.startswith("#"):
+            line = re.sub(r'URI="([^"]+)"', lambda m: 'URI="' + absolute(m[1]) + '"', line)
+        result.append(line)
+    if not variants:
+        raise ValueError("Master has no variants")
+    return "\n".join(result) + "\n", variants
+
+def validate_media(url):
+    body = fetch(url)
+    if not body.lstrip().startswith("#EXTM3U") or "#EXT-X-ENDLIST" in body or "#EXTINF:" not in body:
+        raise ValueError("Not an active media playlist")
+    segments = [x.strip() for x in body.splitlines() if x.strip() and not x.startswith("#")]
+    if not segments or not safe_url(urljoin(url, segments[-1])):
+        raise ValueError("No safe live media segment")
+    dates = re.findall(r"^#EXT-X-PROGRAM-DATE-TIME:(.+)$", body, re.M)
+    if dates:
+        edge = datetime.fromisoformat(dates[-1].strip().replace("Z", "+00:00"))
+        if abs((now() - edge).total_seconds()) > 300:
+            raise ValueError("Live edge timestamp is stale or invalid")
+    probe = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-rw_timeout", "12000000",
+        "-live_start_index", "-2", "-i", url, "-map", "0:v:0", "-t", "3",
+        "-progress", "pipe:1", "-f", "null", "-"], capture_output=True, text=True, timeout=35)
+    if probe.returncode or not any(int(x) > 0 for x in re.findall(r"^frame=(\d+)", probe.stdout, re.M)):
+        raise ValueError("FFmpeg could not decode live video")
+
+def resolve(page):
+    embed = embed_id(fetch(page))
+    data = json.loads(fetch("https://rumble.com/embedJS/u3/?request=video&ver=2&v=" + embed))
+    if not title_matches(data.get("title", "")) or data.get("author", {}).get("name", "").casefold() != "jpuffle5":
+        raise ValueError("Wrong broadcaster or title")
+    hls = data.get("u", {}).get("hls", {})
+    if data.get("live") != 2 or hls.get("meta", {}).get("live") is not True:
+        raise ValueError("Broadcast is not live")
+    url = hls.get("url", "")
+    if not safe_url(url):
+        raise ValueError("Invalid HLS address")
+    master, variants = canonical_master(url, fetch(url))
+    errors = []
+    for variant in reversed(variants):
+        try:
+            validate_media(variant)
+            return master, {"page": page, "embed": embed, "rumble_hls": url}
+        except Exception as exc:
+            errors.append(str(exc))
+    raise ValueError("No playable live variant: " + "; ".join(errors))
+
+def discover(state):
+    candidates = []
+    for listing in (PROFILE + "/livestreams", PROFILE):
+        try:
+            for page in discover_pages(fetch(listing)):
+                if page not in candidates:
+                    candidates.append(page)
+        except Exception as exc:
+            print("::warning::Listing unavailable:", exc)
+        if candidates:
+            break
+    for page in (state.get("page"), SEED):
+        if page and page not in candidates:
+            candidates.append(page)
+    errors = []
+    for page in candidates[:12]:
+        try:
+            return resolve(page)
+        except Exception as exc:
+            errors.append(f"{page}: {exc}")
+    raise RuntimeError("No validated Boomerang Classic broadcast: " + "; ".join(errors))
+
+def guide_coverage(data, at=None):
+    at = at or now()
+    root = ET.fromstring(data)
+    if root.tag != "tv" or root.find(f"./channel[@id='{ID}']") is None:
+        raise ValueError("Wrong XMLTV channel")
+    spans = []
+    for p in root.findall("programme"):
+        if p.get("channel") != ID or not (p.findtext("title") or "").strip():
+            raise ValueError("Invalid XMLTV programme")
+        start, stop = [datetime.strptime(p.attrib[k], "%Y%m%d%H%M%S %z") for k in ("start", "stop")]
+        if stop <= start or stop - start > timedelta(hours=6):
+            raise ValueError("Invalid or implausibly long programme")
+        spans.append((start, stop))
+    spans.sort()
+    if not any(a <= at < b for a, b in spans):
+        raise ValueError("EPG does not cover current time")
+    end = at
+    for a, b in spans:
+        if b <= at:
+            continue
+        if a > end:
+            break
+        end = max(end, b)
+    if end < at + timedelta(hours=3):
+        raise ValueError("Less than three hours of continuous guide coverage")
+    return end
+
+def write_if_changed(path, data):
+    if path.exists() and path.read_bytes() == data:
+        return
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_bytes(data)
+    temp.replace(path)
+
+def make_playlist(guide):
+    digest = hashlib.sha256(guide).hexdigest()[:16]
+    return (f'#EXTM3U url-tvg="{RAW}/epg.xml?v={digest}"\n'
+        f'#EXTINF:-1 tvg-id="{ID}" tvg-name="{build_epg.CHANNEL_NAME}" '
+        f'tvg-logo="{build_epg.CHANNEL_ICON}" group-title="DrewLive Fan Made TV",Boomerang Classic\n'
+        f'{RAW}/live.m3u8\n').encode()
+
+def main():
+    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    problems = []
+    try:
+        master, selected = discover(state)
+        write_if_changed(MASTER, master.encode())
+        state.update(selected)
+        print("Validated live playback:", selected["page"])
+    except Exception as exc:
+        problems.append("Stream: " + str(exc))
+    try:
+        previous = datetime.fromisoformat(state["guide_updated"])
+        refresh = now() - previous >= timedelta(minutes=55)
+        guide_coverage(GUIDE.read_bytes())
+    except Exception:
+        refresh = True
+    if refresh:
+        # Build in a temporary directory so a bad scrape never replaces the last good guide.
+        import os
+        cwd = Path.cwd()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                try:
+                    os.chdir(tmp)
+                    build_epg.build_epg()
+                    candidate = Path("epg.xml").read_bytes()
+                finally:
+                    os.chdir(cwd)
+            end = guide_coverage(candidate)
+            write_if_changed(GUIDE, candidate)
+            state["guide_updated"] = now().isoformat()
+            print("Guide coverage through", end.isoformat())
+        except Exception as exc:
+            problems.append("EPG refresh: " + str(exc))
+    try:
+        guide_coverage(GUIDE.read_bytes())
+        write_if_changed(PLAYLIST, make_playlist(GUIDE.read_bytes()))
+    except Exception as exc:
+        problems.append("Published EPG: " + str(exc))
+    write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
+    for problem in problems:
+        print("::error::" + problem)
+    Path("monitor-errors.txt").write_text("\n".join(problems))
+    # Workflow still publishes any independently validated changes, then fails
+    # visibly if a source was unhealthy. No unverified replacements are published.
+
+if __name__ == "__main__":
+    main()

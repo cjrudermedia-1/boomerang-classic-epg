@@ -1,12 +1,19 @@
-name: Build and Publish Boomerang Classic EPG
+name: Monitor and Publish Boomerang Classic
 
 on:
   schedule:
-    - cron: "10 */6 * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - monitor.py
+      - test_monitor.py
+      - build_epg.py
+      - .github/workflows/build-epg.yml
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -15,52 +22,50 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  monitor:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 9
     steps:
-      - name: Check out repo
-        uses: actions/checkout@v6
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
-      - name: Install scraper tools
-        run: python -m pip install requests beautifulsoup4
-
-      - name: Build EPG
-        run: python build_epg.py
-
-      - name: Prepare public site files
+      - name: Install dependencies
+        run: |
+          python -m pip install requests beautifulsoup4
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Self-test
+        run: python -m unittest -v test_monitor
+      - name: Discover live broadcast and refresh guide
+        run: python monitor.py
+      - name: Atomically commit verified data
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add epg.xml playlist.m3u live.m3u8 state.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Refresh verified Boomerang stream and XMLTV"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare Pages mirror
         run: |
           mkdir public_site
-          cp epg.xml public_site/epg.xml
-          cp playlist.m3u public_site/playlist.m3u
-          cat > public_site/index.html <<'EOF'
-          <!doctype html>
-          <html>
-            <head>
-              <meta charset="utf-8">
-              <title>Boomerang Classic EPG</title>
-            </head>
-            <body>
-              <h1>Boomerang Classic EPG</h1>
-              <p><a href="epg.xml">EPG XMLTV file</a></p>
-              <p><a href="playlist.m3u">Playlist M3U file</a></p>
-            </body>
-          </html>
-          EOF
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload GitHub Pages files
-        uses: actions/upload-pages-artifact@v4
+          cp epg.xml playlist.m3u live.m3u8 state.json public_site/
+          printf '<!doctype html><html><head><title>Boomerang Classic</title></head><body><h1>Boomerang Classic</h1><a href="playlist.m3u">Playlist</a> | <a href="epg.xml">EPG</a> | <a href="state.json">Last verified source</a></body></html>' > public_site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: public_site
-
-      - name: Deploy to GitHub Pages
+      - uses: actions/deploy-pages@v4
         id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Report upstream failures
+        if: always()
+        run: |
+          test -f monitor-errors.txt
+          if [ -s monitor-errors.txt ]; then cat monitor-errors.txt; exit 1; fi

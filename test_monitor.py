@@ -1,4 +1,7 @@
 import unittest
+import json
+import tempfile
+from pathlib import Path
 from datetime import datetime, timezone
 from unittest.mock import patch
 import monitor
@@ -49,6 +52,55 @@ class MonitorTests(unittest.TestCase):
     def test_media_edge_requires_timestamp(self):
         with self.assertRaises(ValueError):
             monitor.media_edge("#EXTM3U\n#EXTINF:2,\na.ts")
+
+    def test_saved_rumble_card_shape(self):
+        # Minimal public fields from the 2026-12-05 browser snapshot.
+        html = ('<rum-card-video creator-name="Jpuffle5" '
+                'video-title="Boomerang Classic 24/7" video-id="451950694" '
+                'video-eid="MxhHnFntu4c" creator-live="" duration="0" '
+                'url="https://rumble.com/v7j98bg-boomerang-classic-247.html?e9s=src_v1_upp_l">'
+                '7 LIVE Boomerang Classic 24/7</rum-card-video>')
+        self.assertEqual(monitor.discover_pages(html), [monitor.SEED])
+
+    def run_blocked_discovery(self, playback_error=None, guide_error=None):
+        at = datetime(2026, 12, 5, 21, 55, tzinfo=timezone.utc)
+        master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nhttps://rumble.com/child.m3u8\n"
+        state = {"page": monitor.SEED, "embed": "known",
+                 "rumble_hls": "https://rumble.com/master.m3u8",
+                 "guide_updated": at.isoformat()}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = {"STATE": root / "state.json", "MASTER": root / "live.m3u8",
+                     "GUIDE": root / "epg.xml", "PLAYLIST": root / "playlist.m3u"}
+            paths["STATE"].write_text(json.dumps(state))
+            paths["MASTER"].write_text(master)
+            paths["GUIDE"].write_bytes(b"existing guide")
+            errors = root / "monitor-errors.txt"
+            real_path = Path
+            with patch.multiple(monitor, **paths), patch.object(monitor, "now", return_value=at), patch.object(monitor, "discover", side_effect=RuntimeError("403 Forbidden")), patch.object(monitor, "validate_media", side_effect=playback_error), patch.object(monitor, "guide_coverage", side_effect=guide_error, return_value=at), patch.object(monitor.build_epg, "build_epg", side_effect=RuntimeError("refresh failed")), patch.object(monitor, "Path", side_effect=lambda p: errors if p == "monitor-errors.txt" else real_path(p)) as mock_path, patch.dict(monitor.os.environ, {"GITHUB_STEP_SUMMARY": str(root / "summary.md")}):
+                mock_path.cwd.side_effect = real_path.cwd
+                monitor.main()
+            self.assertEqual(paths["MASTER"].read_text(), master)
+            self.assertEqual(json.loads(paths["STATE"].read_text()), state)
+            return errors.read_text(), (root / "summary.md").read_text()
+
+    def test_blocked_discovery_with_working_playback_is_warning(self):
+        errors, summary = self.run_blocked_discovery()
+        self.assertEqual(errors, "")
+        self.assertIn("403 Forbidden", summary)
+        self.assertIn("Playback: validated (last known source)", summary)
+        self.assertIn("Degraded discovery", summary)
+
+    def test_blocked_discovery_with_failed_playback_is_error(self):
+        errors, summary = self.run_blocked_discovery(ValueError("offline"))
+        self.assertIn("Stream discovery", errors)
+        self.assertIn("Last known HLS", errors)
+        self.assertIn("Playback: failed", summary)
+
+    def test_stale_guide_remains_error_even_when_playback_works(self):
+        errors, summary = self.run_blocked_discovery(guide_error=ValueError("stale"))
+        self.assertIn("Published EPG: stale", errors)
+        self.assertIn("XMLTV: failed", summary)
 
 if __name__ == "__main__":
     unittest.main()

@@ -243,6 +243,7 @@ def make_playlist(guide):
 def main():
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     problems = []
+    warnings = []
     discovery_health = "failed"
     playback_health = "unverified"
     guide_health = "unverified"
@@ -254,7 +255,7 @@ def main():
         playback_health = "validated"
         print("Validated live playback:", selected["page"])
     except Exception as exc:
-        problems.append("Stream discovery: " + str(exc))
+        discovery_error = "Stream discovery: " + str(exc)
         # Separately verify the last known master, even if Rumble blocks page metadata.
         try:
             _, variants = canonical_master(state["rumble_hls"], MASTER.read_text())
@@ -262,6 +263,8 @@ def main():
                 try:
                     validate_media(variant)
                     playback_health = "validated (last known source)"
+                    discovery_health = "degraded (replacement discovery unverified)"
+                    warnings.append(discovery_error)
                     print("Last known HLS still decodes; discovery remains degraded.")
                     break
                 except Exception:
@@ -270,6 +273,7 @@ def main():
                 raise ValueError("Last known HLS variants failed validation")
         except Exception as fallback_exc:
             playback_health = "failed"
+            problems.append(discovery_error)
             problems.append("Last known HLS: " + str(fallback_exc))
     try:
         previous = datetime.fromisoformat(state["guide_updated"])
@@ -312,11 +316,19 @@ def main():
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
             summary.write("## Independent Boomerang health checks\n\n")
             summary.write("\n".join("- " + line for line in health.splitlines()) + "\n")
+            if warnings:
+                summary.write("\n### Degraded discovery (action may be needed)\n")
+                for warning in warnings:
+                    summary.write("- " + warning.replace("\n", " ") + "\n")
+    for warning in warnings:
+        print("::warning::" + warning)
     for problem in problems:
         print("::error::" + problem)
     Path("monitor-errors.txt").write_text("\n".join(problems))
     # Workflow still publishes any independently validated changes, then fails
-    # visibly if a source was unhealthy. No unverified replacements are published.
+    # visibly on actual playback/guide failures. Discovery-only degradation is
+    # a warning when the last verified stream still decodes recent video.
+    # No unverified replacements are published.
 
 if __name__ == "__main__":
     main()

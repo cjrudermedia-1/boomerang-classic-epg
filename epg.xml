@@ -4,73 +4,39 @@
     <display-name>Boomerang Classic</display-name>
     <icon src="http://drewlive2423.duckdns.org:9000/Logos/Boomerang.png" />
   </channel>
-  <programme start="20261207033000 -0600" stop="20261207040000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Moby Dick and Mighty Mightor</title>
-    <sub-title lang="en">Mightor Meets Tyrannor / The Crab Creatures / Brutor The Barbarian</sub-title>
-    <desc lang="en">Mightor Meets Tyrannor / The Crab Creatures / Brutor The Barbarian</desc>
+  <programme start="20261207170000 -0600" stop="20261207190000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Elf (2003)</title>
+    <sub-title lang="en">Elf (2003)</sub-title>
+    <desc lang="en">Elf (2003)</desc>
   </programme>
-  <programme start="20261207040000 -0600" stop="20261207043000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Valley of the Dinosaurs</title>
-    <sub-title lang="en">The Volcano</sub-title>
-    <desc lang="en">The Volcano</desc>
+  <programme start="20261207190000 -0600" stop="20261207203000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">An All Dogs Christmas Carol (1998)</title>
+    <sub-title lang="en">An All Dogs Christmas Carol (1998)</sub-title>
+    <desc lang="en">An All Dogs Christmas Carol (1998)</desc>
   </programme>
-  <programme start="20261207043000 -0600" stop="20261207050000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Adventures of Gulliver</title>
-    <sub-title lang="en">The Capture</sub-title>
-    <desc lang="en">The Capture</desc>
+  <programme start="20261207203000 -0600" stop="20261207210000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">My Little Pony: Friendship is Magic</title>
+    <sub-title lang="en">A Hearth's Warming Tail</sub-title>
+    <desc lang="en">A Hearth's Warming Tail</desc>
   </programme>
-  <programme start="20261207050000 -0600" stop="20261207053000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Flintstone Frolics</title>
+  <programme start="20261207210000 -0600" stop="20261207213000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Frosty the Snowman (1969)</title>
+    <sub-title lang="en">Frosty the Snowman (1969)</sub-title>
+    <desc lang="en">Frosty the Snowman (1969)</desc>
   </programme>
-  <programme start="20261207053000 -0600" stop="20261207060000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Pink Panther and Pals</title>
+  <programme start="20261207213000 -0600" stop="20261207220000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Connected Feelings</sub-title>
+    <desc lang="en">Connected Feelings</desc>
   </programme>
-  <programme start="20261207060000 -0600" stop="20261207063000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Snorks</title>
+  <programme start="20261207220000 -0600" stop="20261207223000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Bonds Come in All Shapes</sub-title>
+    <desc lang="en">Bonds Come in All Shapes</desc>
   </programme>
-  <programme start="20261207063000 -0600" stop="20261207070000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Looney Tunes</title>
-  </programme>
-  <programme start="20261207070000 -0600" stop="20261207073000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Tom &amp; Jerry</title>
-  </programme>
-  <programme start="20261207073000 -0600" stop="20261207080000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Top Cat</title>
-  </programme>
-  <programme start="20261207080000 -0600" stop="20261207083000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Yogi's Space Race</title>
-  </programme>
-  <programme start="20261207083000 -0600" stop="20261207090000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Jetsons</title>
-  </programme>
-  <programme start="20261207090000 -0600" stop="20261207093000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Dexter's Laboratory</title>
-  </programme>
-  <programme start="20261207093000 -0600" stop="20261207100000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Pokémon: Diamond and Pearl</title>
-  </programme>
-  <programme start="20261207100000 -0600" stop="20261207103000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Banana Splits</title>
-  </programme>
-  <programme start="20261207103000 -0600" stop="20261207110000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Magilla Gorilla</title>
-  </programme>
-  <programme start="20261207110000 -0600" stop="20261207113000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Quick Draw McGraw</title>
-  </programme>
-  <programme start="20261207113000 -0600" stop="20261207120000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Yogi Bear</title>
-  </programme>
-  <programme start="20261207120000 -0600" stop="20261207123000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Huckleberry Hound</title>
-  </programme>
-  <programme start="20261207123000 -0600" stop="20261207130000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Looney Tunes Show</title>
-  </programme>
-  <programme start="20261207130000 -0600" stop="20261207133000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Heathcliff and the Catillac Cats</title>
-  </programme>
-  <programme start="20261207133000 -0600" stop="20261207140000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Flintstones</title>
+  <programme start="20261207223000 -0600" stop="20261207230000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Boruto and Sarada</sub-title>
+    <desc lang="en">Boruto and Sarada</desc>
   </programme>
 </tv>

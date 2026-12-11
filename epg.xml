@@ -4,133 +4,193 @@
     <display-name>Boomerang Classic</display-name>
     <icon src="http://drewlive2423.duckdns.org:9000/Logos/Boomerang.png" />
   </channel>
-  <programme start="20261210193000 -0600" stop="20261210203000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Billy &amp; Mandy Save Christmas (2005)</title>
-    <sub-title lang="en">Billy &amp; Mandy Save Christmas (2005)</sub-title>
-    <desc lang="en">Billy &amp; Mandy Save Christmas (2005)</desc>
-  </programme>
-  <programme start="20261210203000 -0600" stop="20261210213000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Popeye's Voyage: The Quest for Pappy (2004)</title>
-    <sub-title lang="en">Popeye's Voyage: The Quest for Pappy (2004)</sub-title>
-    <desc lang="en">Popeye's Voyage: The Quest for Pappy (2004)</desc>
-  </programme>
-  <programme start="20261210213000 -0600" stop="20261210230000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Care Bears Nutcracker Suite (1988)</title>
-    <sub-title lang="en">Care Bears Nutcracker Suite (1988)</sub-title>
-    <desc lang="en">Care Bears Nutcracker Suite (1988)</desc>
-  </programme>
-  <programme start="20261210230000 -0600" stop="20261210233000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Kimba, the White Lion</title>
-    <sub-title lang="en">Monster of the Mountain</sub-title>
-    <desc lang="en">Monster of the Mountain</desc>
-  </programme>
-  <programme start="20261210233000 -0600" stop="20261211000000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Kimba, the White Lion</title>
-    <sub-title lang="en">A Friend In Deed</sub-title>
-    <desc lang="en">A Friend In Deed</desc>
-  </programme>
-  <programme start="20261211000000 -0600" stop="20261211003000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Kimba, the White Lion</title>
-    <sub-title lang="en">Such Sweet Sorrow</sub-title>
-    <desc lang="en">Such Sweet Sorrow</desc>
-  </programme>
-  <programme start="20261211003000 -0600" stop="20261211010000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Kimba, the White Lion</title>
-    <sub-title lang="en">The Return of Fancy Prancy</sub-title>
-    <desc lang="en">The Return of Fancy Prancy</desc>
-  </programme>
-  <programme start="20261211010000 -0600" stop="20261211013000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Kimba, the White Lion</title>
-    <sub-title lang="en">The Cobweb Caper</sub-title>
-    <desc lang="en">The Cobweb Caper</desc>
-  </programme>
-  <programme start="20261211013000 -0600" stop="20261211020000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Kimba, the White Lion</title>
-    <sub-title lang="en">The Red Menace</sub-title>
-    <desc lang="en">The Red Menace</desc>
-  </programme>
-  <programme start="20261211020000 -0600" stop="20261211023000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Secret Squirrel</title>
-    <sub-title lang="en">Robot Rout / One Black Knight / Potluck</sub-title>
-    <desc lang="en">Robot Rout / One Black Knight / Potluck</desc>
-  </programme>
-  <programme start="20261211023000 -0600" stop="20261211030000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Pixie &amp; Dixie</title>
-    <sub-title lang="en">Magician Jinks / Party Peeper Jinks / Puppet Pals</sub-title>
-    <desc lang="en">Magician Jinks / Party Peeper Jinks / Puppet Pals</desc>
-  </programme>
-  <programme start="20261211030000 -0600" stop="20261211033000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">MGM</title>
-    <sub-title lang="en">One Ham's Family / The Car of Tomorrow / Half-Pint Palomino</sub-title>
-    <desc lang="en">One Ham's Family / The Car of Tomorrow / Half-Pint Palomino</desc>
-  </programme>
-  <programme start="20261211033000 -0600" stop="20261211040000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Kwicky Koala Show</title>
-    <sub-title lang="en">The Incredible Lunk ∕ Old Blowhard ∕ Dirty-O and Juliet</sub-title>
-    <desc lang="en">The Incredible Lunk ∕ Old Blowhard ∕ Dirty-O and Juliet</desc>
-  </programme>
-  <programme start="20261211040000 -0600" stop="20261211043000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Great Grape Ape</title>
-    <sub-title lang="en">Amazon Ape ∕ Grape Marks the Spot</sub-title>
-    <desc lang="en">Amazon Ape ∕ Grape Marks the Spot</desc>
-  </programme>
-  <programme start="20261211043000 -0600" stop="20261211050000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The New Fred and Barney Show</title>
-    <sub-title lang="en">The Butler Did It...and Did It Better</sub-title>
-    <desc lang="en">The Butler Did It...and Did It Better</desc>
-  </programme>
-  <programme start="20261211050000 -0600" stop="20261211053000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Flintstone Frolics</title>
-  </programme>
-  <programme start="20261211053000 -0600" stop="20261211060000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Pink Panther and Pals</title>
-  </programme>
-  <programme start="20261211060000 -0600" stop="20261211063000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Snorks</title>
-  </programme>
-  <programme start="20261211063000 -0600" stop="20261211070000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Looney Tunes</title>
-  </programme>
-  <programme start="20261211070000 -0600" stop="20261211073000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Tom &amp; Jerry</title>
-  </programme>
-  <programme start="20261211073000 -0600" stop="20261211080000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Top Cat</title>
-  </programme>
-  <programme start="20261211080000 -0600" stop="20261211083000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Yogi's Space Race</title>
-  </programme>
-  <programme start="20261211083000 -0600" stop="20261211090000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Jetsons</title>
-  </programme>
-  <programme start="20261211090000 -0600" stop="20261211093000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Dexter's Laboratory</title>
-  </programme>
-  <programme start="20261211093000 -0600" stop="20261211100000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Pokémon: Diamond and Pearl</title>
-  </programme>
-  <programme start="20261211100000 -0600" stop="20261211103000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Banana Splits</title>
-  </programme>
-  <programme start="20261211103000 -0600" stop="20261211110000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Magilla Gorilla</title>
-  </programme>
-  <programme start="20261211110000 -0600" stop="20261211113000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Quick Draw McGraw</title>
-  </programme>
-  <programme start="20261211113000 -0600" stop="20261211120000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Yogi Bear</title>
-  </programme>
   <programme start="20261211120000 -0600" stop="20261211123000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Huckleberry Hound</title>
+    <sub-title lang="en">Rustler Hustler Huck / Skeeter Trouble / Sheriff Huckleberry</sub-title>
+    <desc lang="en">Rustler Hustler Huck / Skeeter Trouble / Sheriff Huckleberry</desc>
   </programme>
   <programme start="20261211123000 -0600" stop="20261211130000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Looney Tunes Show</title>
+    <sub-title lang="en">DMV</sub-title>
+    <desc lang="en">DMV</desc>
   </programme>
   <programme start="20261211130000 -0600" stop="20261211133000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Heathcliff and the Catillac Cats</title>
+    <sub-title lang="en">It's a Terrible Life / Leroy Gets Canned</sub-title>
+    <desc lang="en">It's a Terrible Life / Leroy Gets Canned</desc>
   </programme>
   <programme start="20261211133000 -0600" stop="20261211140000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Flintstones</title>
+    <sub-title lang="en">How to Pick a Fight with Your Wife Without Really Trying</sub-title>
+    <desc lang="en">How to Pick a Fight with Your Wife Without Really Trying</desc>
+  </programme>
+  <programme start="20261211140000 -0600" stop="20261211143000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Johnny Test</title>
+    <sub-title lang="en">Johnny vs. Bling-Bling Boy / Johnny Impossible</sub-title>
+    <desc lang="en">Johnny vs. Bling-Bling Boy / Johnny Impossible</desc>
+  </programme>
+  <programme start="20261211143000 -0600" stop="20261211150000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Johnny Test</title>
+    <sub-title lang="en">Johnny Dodgeball / Johnny &amp; the Attack of the Monster Truck</sub-title>
+    <desc lang="en">Johnny Dodgeball / Johnny &amp; the Attack of the Monster Truck</desc>
+  </programme>
+  <programme start="20261211150000 -0600" stop="20261211153000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Johnny Test</title>
+    <sub-title lang="en">Johnny vs. Brain Freezer / Johnny's Big Snow Job</sub-title>
+    <desc lang="en">Johnny vs. Brain Freezer / Johnny's Big Snow Job</desc>
+  </programme>
+  <programme start="20261211153000 -0600" stop="20261211160000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Johnny Test</title>
+    <sub-title lang="en">A Holly Johnny Christmas / Johnny's First Annual Snow Ball</sub-title>
+    <desc lang="en">A Holly Johnny Christmas / Johnny's First Annual Snow Ball</desc>
+  </programme>
+  <programme start="20261211160000 -0600" stop="20261211163000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Amazing World of Gumball</title>
+    <sub-title lang="en">Christmas / The Lie</sub-title>
+    <desc lang="en">Christmas / The Lie</desc>
+  </programme>
+  <programme start="20261211163000 -0600" stop="20261211173000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">My Little Pony: Equestria Girls – Holidays Unwrapped (2019)</title>
+    <sub-title lang="en">My Little Pony: Equestria Girls – Holidays Unwrapped (2019)</sub-title>
+    <desc lang="en">My Little Pony: Equestria Girls – Holidays Unwrapped (2019)</desc>
+  </programme>
+  <programme start="20261211173000 -0600" stop="20261211180000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">My Little Pony: Friendship is Magic</title>
+    <sub-title lang="en">A Hearth's Warming Tail</sub-title>
+    <desc lang="en">A Hearth's Warming Tail</desc>
+  </programme>
+  <programme start="20261211180000 -0600" stop="20261211183000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Frosty the Snowman (1969)</title>
+    <sub-title lang="en">Frosty the Snowman (1969)</sub-title>
+    <desc lang="en">Frosty the Snowman (1969)</desc>
+  </programme>
+  <programme start="20261211183000 -0600" stop="20261211203000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Polar Express (2004)</title>
+    <sub-title lang="en">The Polar Express (2004)</sub-title>
+    <desc lang="en">The Polar Express (2004)</desc>
+  </programme>
+  <programme start="20261211203000 -0600" stop="20261211223000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Evan Almighty (2007)</title>
+    <sub-title lang="en">Evan Almighty (2007)</sub-title>
+    <desc lang="en">Evan Almighty (2007)</desc>
+  </programme>
+  <programme start="20261211223000 -0600" stop="20261211230000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Run, Sarada!</sub-title>
+    <desc lang="en">Run, Sarada!</desc>
+  </programme>
+  <programme start="20261211230000 -0600" stop="20261211233000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">A Day in the Life of the Uzumaki Family</sub-title>
+    <desc lang="en">A Day in the Life of the Uzumaki Family</desc>
+  </programme>
+  <programme start="20261211233000 -0600" stop="20261212000000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Sarada Uchiha</sub-title>
+    <desc lang="en">Sarada Uchiha</desc>
+  </programme>
+  <programme start="20261212000000 -0600" stop="20261212003000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">The Boy With The Sharingan</sub-title>
+    <desc lang="en">The Boy With The Sharingan</desc>
+  </programme>
+  <programme start="20261212003000 -0600" stop="20261212010000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Sasuke and Sarada</sub-title>
+    <desc lang="en">Sasuke and Sarada</desc>
+  </programme>
+  <programme start="20261212010000 -0600" stop="20261212013000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Connected Feelings</sub-title>
+    <desc lang="en">Connected Feelings</desc>
+  </programme>
+  <programme start="20261212013000 -0600" stop="20261212020000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Bonds Come in All Shapes</sub-title>
+    <desc lang="en">Bonds Come in All Shapes</desc>
+  </programme>
+  <programme start="20261212020000 -0600" stop="20261212023000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Boruto and Sarada</sub-title>
+    <desc lang="en">Boruto and Sarada</desc>
+  </programme>
+  <programme start="20261212023000 -0600" stop="20261212030000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Pixie &amp; Dixie</title>
+    <sub-title lang="en">High Jinks / Jinxed Jinks / Jinks' Flying Carpet</sub-title>
+    <desc lang="en">High Jinks / Jinxed Jinks / Jinks' Flying Carpet</desc>
+  </programme>
+  <programme start="20261212030000 -0600" stop="20261212033000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">MGM</title>
+    <sub-title lang="en">Dumb-Hounded / Barney Bear's Polar Pest / Wee-Willie Wildcat</sub-title>
+    <desc lang="en">Dumb-Hounded / Barney Bear's Polar Pest / Wee-Willie Wildcat</desc>
+  </programme>
+  <programme start="20261212033000 -0600" stop="20261212040000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Kwicky Koala Show</title>
+    <sub-title lang="en">Collector's Item ∕ See Saw Claws ∕ Lo-Cal Pals</sub-title>
+    <desc lang="en">Collector's Item ∕ See Saw Claws ∕ Lo-Cal Pals</desc>
+  </programme>
+  <programme start="20261212040000 -0600" stop="20261212043000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Great Grape Ape</title>
+    <sub-title lang="en">G.I. Ape ∕ The Purple Avenger</sub-title>
+    <desc lang="en">G.I. Ape ∕ The Purple Avenger</desc>
+  </programme>
+  <programme start="20261212043000 -0600" stop="20261212050000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The New Fred and Barney Show</title>
+    <sub-title lang="en">Barney's Luck</sub-title>
+    <desc lang="en">Barney's Luck</desc>
+  </programme>
+  <programme start="20261212050000 -0600" stop="20261212053000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Pink Panther</title>
+  </programme>
+  <programme start="20261212053000 -0600" stop="20261212060000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Rocky and Bullwinkle</title>
+  </programme>
+  <programme start="20261212060000 -0600" stop="20261212063000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Popeye</title>
+  </programme>
+  <programme start="20261212063000 -0600" stop="20261212070000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Josie and the Pussycats</title>
+  </programme>
+  <programme start="20261212070000 -0600" stop="20261212073000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Pebbles and Bamm-Bamm Show</title>
+  </programme>
+  <programme start="20261212073000 -0600" stop="20261212080000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Help! It's the Hair Bear Bunch</title>
+  </programme>
+  <programme start="20261212080000 -0600" stop="20261212083000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Richie Rich</title>
+  </programme>
+  <programme start="20261212083000 -0600" stop="20261212090000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Ruff and Reddy</title>
+  </programme>
+  <programme start="20261212090000 -0600" stop="20261212093000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Yo Yogi!</title>
+  </programme>
+  <programme start="20261212093000 -0600" stop="20261212100000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Yogi's Gang</title>
+  </programme>
+  <programme start="20261212100000 -0600" stop="20261212103000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">2 Stupid Dogs</title>
+  </programme>
+  <programme start="20261212103000 -0600" stop="20261212110000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Johnny Bravo</title>
+  </programme>
+  <programme start="20261212110000 -0600" stop="20261212113000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Grim Adventures of Billy &amp; Mandy</title>
+  </programme>
+  <programme start="20261212113000 -0600" stop="20261212120000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Courage the Cowardly Dog</title>
+  </programme>
+  <programme start="20261212120000 -0600" stop="20261212123000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Puppy in My Pocket: Adventures in Pocketville</title>
+  </programme>
+  <programme start="20261212123000 -0600" stop="20261212130000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Care Bears Family</title>
+  </programme>
+  <programme start="20261212130000 -0600" stop="20261212133000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Garfield &amp; Friends</title>
+  </programme>
+  <programme start="20261212133000 -0600" stop="20261212140000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Fonz and the Happy Days Gang</title>
   </programme>
 </tv>

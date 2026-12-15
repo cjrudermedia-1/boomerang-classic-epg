@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-15T19:14:16.002633+00:00",
+  "checked_at": "2026-12-15T20:16:59.052039+00:00",
   "current_real_until": null,
   "current_title": null,
   "guide_sha256": "d095a939a29a7090d912254a72fd66c333fe861ff8a47e3a398fed8f2f2e56df",
@@ -8,5 +8,6 @@
   "next_programme_at": null,
   "programme_count": 29,
   "scrape_succeeded": false,
+  "source_status": "no_new_listings",
   "status": "no_current_listings"
 }

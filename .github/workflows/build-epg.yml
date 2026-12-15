@@ -11,8 +11,14 @@ on:
       - monitor.py
       - test_monitor.py
       - build_epg.py
+      - guide_status.py
       - .github/workflows/build-epg.yml
   workflow_dispatch:
+    inputs:
+      guide_only:
+        description: Skip playback validation for external EPG timer
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,21 +47,47 @@ jobs:
         run: python -m unittest -v test_monitor
       - name: Refresh Fandom guide independently
         run: python monitor.py --guide-only
+      - name: Generate public EPG health report
+        run: python guide_status.py
       - name: Publish guide before playback checks
+        id: guide_publish
         run: |
+          echo "guide_changed=false" >> "$GITHUB_OUTPUT"
+          if ! git diff --quiet -- epg.xml; then
+            echo "guide_changed=true" >> "$GITHUB_OUTPUT"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add epg.xml playlist.m3u state.json
+          git add epg.xml playlist.m3u state.json guide-status.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh verified Boomerang XMLTV"
             git push origin HEAD:main
           fi
+      - name: Notify Ledger of changed guide
+        if: steps.guide_publish.outputs.guide_changed == 'true'
+        env:
+          LEDGER_DISPATCH_TOKEN: ${{ secrets.LEDGER_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$LEDGER_DISPATCH_TOKEN" ]; then
+            echo "::warning::Ledger dispatch token not configured; normal Ledger timer remains active"
+            exit 0
+          fi
+          if ! curl --fail-with-body --silent --show-error --max-time 20 \
+            --request POST \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $LEDGER_DISPATCH_TOKEN" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --header "Content-Type: application/json" \
+            --data '{"ref":"main","inputs":{"trigger":"boomerang"}}' \
+            https://api.github.com/repos/cjrudermedia-1/kibble-ledger/actions/workflows/sync.yml/dispatches; then
+            echo "::warning::Ledger dispatch failed; normal Ledger timer remains active"
+          fi
       - name: Install FFmpeg for playback checks
-        if: github.event_name != 'schedule' || github.event.schedule == '3,13,23,33,43,53 * * * *'
+        if: (github.event_name != 'schedule' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
         run: |
           command -v ffmpeg >/dev/null || (timeout 90s sudo apt-get update -qq && timeout 90s sudo apt-get install -y ffmpeg) || echo "::warning::FFmpeg setup failed; guide already published"
       - name: Discover live broadcast
-        if: github.event_name != 'schedule' || github.event.schedule == '3,13,23,33,43,53 * * * *'
+        if: (github.event_name != 'schedule' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
         run: python monitor.py --stream-only
       - name: Atomically commit verified data
         id: publish
@@ -73,8 +105,8 @@ jobs:
       - name: Prepare Pages mirror
         run: |
           mkdir public_site
-          cp epg.xml playlist.m3u live.m3u8 state.json public_site/
-          printf '<!doctype html><html><head><title>Boomerang Classic</title></head><body><h1>Boomerang Classic</h1><a href="playlist.m3u">Playlist</a> | <a href="epg.xml">EPG</a> | <a href="state.json">Last verified source</a></body></html>' > public_site/index.html
+          cp epg.xml playlist.m3u live.m3u8 state.json guide-status.json public_site/
+          printf '<!doctype html><html><head><title>Boomerang Classic</title></head><body><h1>Boomerang Classic</h1><a href="playlist.m3u">Playlist</a> | <a href="epg.xml">EPG</a> | <a href="state.json">Last verified source</a> | <a href="guide-status.json">EPG health</a></body></html>' > public_site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -85,7 +117,7 @@ jobs:
         if: always()
         run: |
           test -f guide-errors.txt
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "3,13,23,33,43,53 * * * *" ]; then
+          if { [ "${{ github.event_name }}" != "schedule" ] && [ "${{ inputs.guide_only }}" != "true" ]; } || [ "${{ github.event.schedule }}" = "3,13,23,33,43,53 * * * *" ]; then
             test -f monitor-errors.txt
           fi
           if [ -s guide-errors.txt ] || [ -s monitor-errors.txt ]; then

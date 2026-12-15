@@ -218,11 +218,15 @@ def guide_spans(data):
         raise ValueError("No XMLTV programmes")
     return spans
 
+class CoverageGap(ValueError):
+    """The XMLTV file is valid but has no programme at the requested time."""
+
+
 def guide_coverage(data, at=None):
     at = at or now()
     spans = guide_spans(data)
     if not any(a <= at < b for a, b in spans):
-        raise ValueError("EPG does not cover current time")
+        raise CoverageGap("EPG does not cover current time")
     end = at
     for a, b in spans:
         if b <= at:
@@ -280,6 +284,7 @@ def refresh_guide(state, problems, force=False):
         guide_coverage(GUIDE.read_bytes())
     except Exception:
         refresh = True
+    outcome = "not_due"
     if force or refresh:
         # Build in a temporary directory so a bad scrape never replaces the last good guide.
         cwd = Path.cwd()
@@ -294,7 +299,7 @@ def refresh_guide(state, problems, force=False):
             spans = guide_spans(candidate)
             at = now()
             if not any(stop > at for _, stop in spans):
-                raise ValueError("No current or future XMLTV programmes")
+                raise build_epg.NoListings("Only expired programmes were posted")
             # Preserve previously verified unexpired intervals in gaps while
             # accepting newly posted future listings immediately.
             previous = GUIDE.read_bytes() if GUIDE.exists() else None
@@ -305,16 +310,24 @@ def refresh_guide(state, problems, force=False):
             if candidate != previous:
                 state["guide_updated"] = now().isoformat()
             print("Latest published programme ends", max(stop for _, stop in spans).isoformat())
+            outcome = "available"
+        except build_epg.NoListings as exc:
+            outcome = "no_new_listings"
+            print(f"::warning::{exc}. Keeping the last verified guide and retrying next run.")
         except Exception as exc:
+            outcome = "failed"
             problems.append("EPG refresh: " + str(exc))
     try:
         end = guide_coverage(GUIDE.read_bytes())
         guide_health = "validated through " + end.isoformat()
         write_if_changed(PLAYLIST, make_playlist(GUIDE.read_bytes()))
+    except CoverageGap:
+        guide_health = "no current listings"
+        print("::warning::No programme covers the current time. Check guide-status.json for coverage.")
     except Exception as exc:
         guide_health = "failed"
         problems.append("Published EPG: " + str(exc))
-    return guide_health
+    return guide_health, outcome
 
 def main(guide_only=False, stream_only=False):
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
@@ -324,7 +337,13 @@ def main(guide_only=False, stream_only=False):
     playback_health = "unverified"
     guide_health = "checked separately" if stream_only else "unverified"
     if guide_only:
-        guide_health = refresh_guide(state, problems, force=True)
+        guide_health, outcome = refresh_guide(state, problems, force=True)
+        Path("guide-refresh.txt").write_text(outcome)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                summary.write(f"### Programme guide\n\nSource check: {outcome}. XMLTV: {guide_health}.\n")
+                if outcome == "no_new_listings":
+                    summary.write("Kept the last verified guide. The next run will check for listings again.\n")
         write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
         print("XMLTV:", guide_health)
         for problem in problems:
@@ -360,7 +379,7 @@ def main(guide_only=False, stream_only=False):
             problems.append(discovery_error)
             problems.append("Last known HLS: " + str(fallback_exc))
     if not stream_only:
-        guide_health = refresh_guide(state, problems)
+        guide_health, _ = refresh_guide(state, problems)
     write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
     health = (
         f"Discovery: {discovery_health}\n"

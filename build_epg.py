@@ -22,6 +22,10 @@ EPG_TIME_SHIFT_HOURS = -1
 HOURS_AHEAD = 48
 
 
+class NoListings(RuntimeError):
+    """All schedule requests completed but none supplied usable listings."""
+
+
 def date_to_page_title(date_obj):
     return f"{date_obj.strftime('%B')} {date_obj.day}, {date_obj.year}"
 
@@ -54,12 +58,15 @@ def get_page_html(title):
 
     if "error" in data:
         error = data["error"]
-        if error.get("code") in {"missingtitle", "nosuchpage", "invalidtitle"}:
+        if error.get("code") in {"missingtitle", "nosuchpage"}:
             print(f"Skipping unavailable schedule page: {title}")
             return ""
         raise RuntimeError(f"Fandom API error for {title}: {error.get('code', 'unknown')}")
 
-    return data["parse"]["text"]["*"]
+    html = data["parse"]["text"]["*"]
+    if not isinstance(html, str) or not html.strip():
+        raise ValueError(f"Empty Fandom response for {title}")
+    return html
 
 
 def parse_time_to_24_hour(time_text):
@@ -184,6 +191,7 @@ def get_schedule_rows_for_date(date_obj):
 
     soup = BeautifulSoup(page_html, "html.parser")
     rows = []
+    timed_rows = 0
 
     for table in soup.find_all("table"):
         header_text = table.get_text(" ", strip=True).lower()
@@ -205,6 +213,7 @@ def get_schedule_rows_for_date(date_obj):
             if parsed_time is None:
                 continue
 
+            timed_rows += 1
             show = row[1].strip() if len(row) > 1 else ""
             episode = row[2].strip() if len(row) > 2 else ""
 
@@ -229,6 +238,8 @@ def get_schedule_rows_for_date(date_obj):
                 "episode": episode,
             })
 
+    if not timed_rows:
+        raise ValueError(f"No recognizable schedule rows on existing page: {title}")
     return rows
 
 
@@ -345,10 +356,7 @@ def build_epg():
         programme_count += 1
 
     if programme_count == 0:
-        raise RuntimeError(
-            "No programme entries were generated. "
-            "Check whether the Fandom schedule pages are available."
-        )
+        raise NoListings("No listings posted in the guide window")
 
     tree = ET.ElementTree(tv)
     ET.indent(tree, space="  ", level=0)

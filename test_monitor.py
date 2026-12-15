@@ -5,6 +5,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from unittest.mock import patch
 import monitor
+import guide_status
 
 class MonitorTests(unittest.TestCase):
     def test_discovery(self):
@@ -72,7 +73,7 @@ class MonitorTests(unittest.TestCase):
 
     def test_discovery_preserves_listing_errors(self):
         with patch.object(monitor, "fetch", side_effect=RuntimeError("403 Forbidden")), patch.object(monitor, "resolve", side_effect=RuntimeError("403 Forbidden")):
-            with self.assertRaisesRegex(RuntimeError, "livestreams: 403 Forbidden"):
+            with patch("builtins.print"), self.assertRaisesRegex(RuntimeError, "livestreams: 403 Forbidden"):
                 monitor.discover({})
 
     def test_media_edge_includes_segment_durations(self):
@@ -109,7 +110,8 @@ class MonitorTests(unittest.TestCase):
             real_path = Path
             with patch.multiple(monitor, **paths), patch.object(monitor, "now", return_value=at), patch.object(monitor, "discover", side_effect=RuntimeError("403 Forbidden")), patch.object(monitor, "validate_media", side_effect=playback_error), patch.object(monitor, "guide_coverage", side_effect=guide_error, return_value=at), patch.object(monitor.build_epg, "build_epg", side_effect=RuntimeError("refresh failed")), patch.object(monitor, "Path", side_effect=lambda p: errors if p == "monitor-errors.txt" else real_path(p)) as mock_path, patch.dict(monitor.os.environ, {"GITHUB_STEP_SUMMARY": str(root / "summary.md")}):
                 mock_path.cwd.side_effect = real_path.cwd
-                monitor.main()
+                with patch("builtins.print"):
+                    monitor.main()
             self.assertEqual(paths["MASTER"].read_text(), master)
             self.assertEqual(json.loads(paths["STATE"].read_text()), state)
             return errors.read_text(), (root / "summary.md").read_text()
@@ -131,6 +133,77 @@ class MonitorTests(unittest.TestCase):
         errors, summary = self.run_blocked_discovery(guide_error=ValueError("stale"))
         self.assertIn("Published EPG: stale", errors)
         self.assertIn("XMLTV: failed", summary)
+
+class ScheduleTests(unittest.TestCase):
+    at = datetime(2026, 12, 15, 20, 15, tzinfo=timezone.utc)
+
+    @staticmethod
+    def xml(hour):
+        return (f'<tv><channel id="{monitor.ID}"/><programme channel="{monitor.ID}" '
+                f'start="20261215{hour}0000 +0000" stop="20261215{hour}3000 +0000">'
+                '<title>Verified</title></programme></tv>').encode()
+
+    def refresh(self, previous, build):
+        with tempfile.TemporaryDirectory() as tmp:
+            guide = Path(tmp) / "epg.xml"
+            guide.write_bytes(previous)
+            errors, state = [], {}
+            with patch.multiple(monitor, GUIDE=guide, PLAYLIST=Path(tmp) / "list.m3u"), \
+                 patch.object(monitor, "now", return_value=self.at), \
+                 patch.object(monitor.build_epg, "build_epg", side_effect=build), \
+                 patch("builtins.print"):
+                health, outcome = monitor.refresh_guide(state, errors, force=True)
+            data = guide.read_bytes()
+            status = guide_status.report(data, state, outcome, self.at)
+            return data, errors, status
+
+    def test_all_pages_missing(self):
+        old = self.xml(18)
+        with patch.object(monitor.build_epg.requests, "get") as get:
+            get.return_value.json.return_value = {"error": {"code": "missingtitle"}}
+            data, errors, status = self.refresh(old, monitor.build_epg.build_epg)
+            self.assertEqual(get.call_count, 6)
+        self.assertEqual((data, errors), (old, []))
+        self.assertEqual(status["source_status"], "no_new_listings")
+        self.assertFalse(status["scrape_succeeded"])
+        self.assertEqual(status["status"], "no_current_listings")
+        self.assertIsNone(status["last_guide_change"])
+
+    def test_expired_source_keeps_current_guide(self):
+        old = self.xml(20)
+        data, errors, status = self.refresh(old, lambda: Path("epg.xml").write_bytes(self.xml(18)))
+        self.assertEqual((data, errors), (old, []))
+        self.assertEqual(status["status"], "current")
+        self.assertFalse(status["scrape_succeeded"])
+
+    def test_future_then_recovery(self):
+        future, errors, status = self.refresh(self.xml(18), lambda: Path("epg.xml").write_bytes(self.xml(21)))
+        self.assertEqual((errors, status["status"]), ([], "future_only"))
+        self.assertTrue(status["scrape_succeeded"])
+        data, errors, status = self.refresh(future, lambda: Path("epg.xml").write_bytes(self.xml(20)))
+        self.assertEqual((errors, status["status"]), ([], "current"))
+        self.assertEqual(len(monitor.guide_spans(data)), 2)
+
+    def test_failed_checks_still_fail(self):
+        old = self.xml(18)
+        for failure in (TimeoutError("timeout"), lambda: Path("epg.xml").write_bytes(b"<broken>")):
+            data, errors, status = self.refresh(old, failure)
+            self.assertEqual(data, old)
+            self.assertTrue(errors[0].startswith("EPG refresh:"))
+            self.assertEqual(status["source_status"], "failed")
+        _, errors, status = self.refresh(b"<bad>", monitor.build_epg.NoListings())
+        self.assertTrue(errors[0].startswith("Published EPG:"))
+        self.assertEqual(status["status"], "invalid")
+
+    def test_unknown_page_is_not_a_schedule_gap(self):
+        with patch.object(monitor.build_epg.requests, "get") as get:
+            for response in ({"error": {"code": "invalidtitle"}},
+                             {"parse": {"text": {"*": "<html>Unexpected page</html>"}}},
+                             {"parse": {"text": {"*": ""}}}):
+                get.return_value.json.return_value = response
+                _, errors, status = self.refresh(self.xml(18), monitor.build_epg.build_epg)
+                self.assertTrue(errors)
+                self.assertEqual(status["source_status"], "failed")
 
 if __name__ == "__main__":
     unittest.main()

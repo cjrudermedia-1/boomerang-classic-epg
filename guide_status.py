@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 import monitor
 
 
-def report(data, state, errors, at):
+def report(data, state, outcome, at):
     result = {
         "checked_at": at.isoformat(),
         "last_guide_change": state.get("guide_updated"),
@@ -19,7 +19,8 @@ def report(data, state, errors, at):
         "latest_programme_end": None,
         "programme_count": 0,
         "guide_sha256": hashlib.sha256(data).hexdigest(),
-        "scrape_succeeded": not any(line.startswith("EPG refresh:") for line in errors),
+        "scrape_succeeded": outcome == "available",
+        "source_status": outcome,
     }
     try:
         spans = monitor.guide_spans(data)
@@ -32,7 +33,7 @@ def report(data, state, errors, at):
         try:
             result["current_real_until"] = monitor.guide_coverage(data, at).isoformat()
             result["status"] = "current"
-        except ValueError:
+        except monitor.CoverageGap:
             pass
         for p in ET.fromstring(data).findall("programme"):
             a, b = [datetime.strptime(p.attrib[k], "%Y%m%d%H%M%S %z") for k in ("start", "stop")]
@@ -46,7 +47,7 @@ def report(data, state, errors, at):
 
 if __name__ == "__main__":
     state = json.loads(Path("state.json").read_text())
-    errors = Path("guide-errors.txt").read_text().splitlines()
-    result = report(Path("epg.xml").read_bytes(), state, errors, datetime.now(timezone.utc))
+    outcome = Path("guide-refresh.txt").read_text().strip()
+    result = report(Path("epg.xml").read_bytes(), state, outcome, datetime.now(timezone.utc))
     monitor.write_if_changed(Path("guide-status.json"), (json.dumps(result, indent=2, sort_keys=True) + "\n").encode())
     print("EPG health:", result["status"], "through", result["current_real_until"])

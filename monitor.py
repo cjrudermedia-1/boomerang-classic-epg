@@ -199,8 +199,7 @@ def discover(state):
     raise RuntimeError("No validated Boomerang Classic broadcast: " + "; ".join(errors))
 
 
-def guide_coverage(data, at=None):
-    at = at or now()
+def guide_spans(data):
     root = ET.fromstring(data)
     if root.tag != "tv" or root.find(f"./channel[@id='{ID}']") is None:
         raise ValueError("Wrong XMLTV channel")
@@ -213,6 +212,13 @@ def guide_coverage(data, at=None):
             raise ValueError("Invalid or implausibly long programme")
         spans.append((start, stop))
     spans.sort()
+    if not spans:
+        raise ValueError("No XMLTV programmes")
+    return spans
+
+def guide_coverage(data, at=None):
+    at = at or now()
+    spans = guide_spans(data)
     if not any(a <= at < b for a, b in spans):
         raise ValueError("EPG does not cover current time")
     end = at
@@ -222,8 +228,6 @@ def guide_coverage(data, at=None):
         if a > end:
             break
         end = max(end, b)
-    if end < at + timedelta(hours=3):
-        raise ValueError("Less than three hours of continuous guide coverage")
     return end
 
 def write_if_changed(path, data):
@@ -240,13 +244,67 @@ def make_playlist(guide):
         f'tvg-logo="{build_epg.CHANNEL_ICON}" group-title="DrewLive Fan Made TV",Boomerang Classic\n'
         f'{RAW}/live.m3u8\n').encode()
 
-def main():
+def refresh_guide(state, problems):
+    try:
+        previous = datetime.fromisoformat(state["guide_updated"])
+        refresh = now() - previous >= timedelta(minutes=5)
+        guide_coverage(GUIDE.read_bytes())
+    except Exception:
+        refresh = True
+    if refresh:
+        # Build in a temporary directory so a bad scrape never replaces the last good guide.
+        cwd = Path.cwd()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                try:
+                    os.chdir(tmp)
+                    build_epg.build_epg()
+                    candidate = Path("epg.xml").read_bytes()
+                finally:
+                    os.chdir(cwd)
+            spans = guide_spans(candidate)
+            at = now()
+            if not any(stop > at for _, stop in spans):
+                raise ValueError("No current or future XMLTV programmes")
+            # Accept partial and future listings without inventing programmes.
+            # Keep existing current coverage if the new scrape omits it entirely.
+            if not any(start <= at < stop for start, stop in spans):
+                try:
+                    guide_coverage(GUIDE.read_bytes(), at)
+                except Exception:
+                    pass
+                else:
+                    raise ValueError("New guide omits existing current coverage")
+            write_if_changed(GUIDE, candidate)
+            write_if_changed(PLAYLIST, make_playlist(candidate))
+            state["guide_updated"] = now().isoformat()
+            print("Latest published programme ends", max(stop for _, stop in spans).isoformat())
+        except Exception as exc:
+            problems.append("EPG refresh: " + str(exc))
+    try:
+        end = guide_coverage(GUIDE.read_bytes())
+        guide_health = "validated through " + end.isoformat()
+        write_if_changed(PLAYLIST, make_playlist(GUIDE.read_bytes()))
+    except Exception as exc:
+        guide_health = "failed"
+        problems.append("Published EPG: " + str(exc))
+    return guide_health
+
+def main(guide_only=False, stream_only=False):
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     problems = []
     warnings = []
     discovery_health = "failed"
     playback_health = "unverified"
-    guide_health = "unverified"
+    guide_health = "checked separately" if stream_only else "unverified"
+    if guide_only:
+        guide_health = refresh_guide(state, problems)
+        write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
+        print("XMLTV:", guide_health)
+        for problem in problems:
+            print("::error::" + problem)
+        Path("guide-errors.txt").write_text("\n".join(problems))
+        return
     try:
         master, selected = discover(state)
         write_if_changed(MASTER, master.encode())
@@ -275,36 +333,8 @@ def main():
             playback_health = "failed"
             problems.append(discovery_error)
             problems.append("Last known HLS: " + str(fallback_exc))
-    try:
-        previous = datetime.fromisoformat(state["guide_updated"])
-        refresh = now() - previous >= timedelta(minutes=55)
-        guide_coverage(GUIDE.read_bytes())
-    except Exception:
-        refresh = True
-    if refresh:
-        # Build in a temporary directory so a bad scrape never replaces the last good guide.
-        cwd = Path.cwd()
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                try:
-                    os.chdir(tmp)
-                    build_epg.build_epg()
-                    candidate = Path("epg.xml").read_bytes()
-                finally:
-                    os.chdir(cwd)
-            end = guide_coverage(candidate)
-            write_if_changed(GUIDE, candidate)
-            state["guide_updated"] = now().isoformat()
-            print("Guide coverage through", end.isoformat())
-        except Exception as exc:
-            problems.append("EPG refresh: " + str(exc))
-    try:
-        end = guide_coverage(GUIDE.read_bytes())
-        guide_health = "validated through " + end.isoformat()
-        write_if_changed(PLAYLIST, make_playlist(GUIDE.read_bytes()))
-    except Exception as exc:
-        guide_health = "failed"
-        problems.append("Published EPG: " + str(exc))
+    if not stream_only:
+        guide_health = refresh_guide(state, problems)
     write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
     health = (
         f"Discovery: {discovery_health}\n"
@@ -331,4 +361,10 @@ def main():
     # No unverified replacements are published.
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--guide-only", action="store_true")
+    modes.add_argument("--stream-only", action="store_true")
+    args = parser.parse_args()
+    main(guide_only=args.guide_only, stream_only=args.stream_only)

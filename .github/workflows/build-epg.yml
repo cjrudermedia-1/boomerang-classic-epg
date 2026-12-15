@@ -2,7 +2,9 @@ name: Monitor and Publish Boomerang Classic
 
 on:
   schedule:
+    # Alternate full monitoring with lightweight guide-only checks.
     - cron: "3,13,23,33,43,53 * * * *"
+    - cron: "8,18,28,38,48,58 * * * *"
   push:
     branches: [main]
     paths:
@@ -24,7 +26,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,11 +37,26 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install requests beautifulsoup4
-          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - name: Self-test
         run: python -m unittest -v test_monitor
-      - name: Discover live broadcast and refresh guide
-        run: python monitor.py
+      - name: Refresh Fandom guide independently
+        run: python monitor.py --guide-only
+      - name: Publish guide before playback checks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add epg.xml playlist.m3u state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh verified Boomerang XMLTV"
+            git push origin HEAD:main
+          fi
+      - name: Install FFmpeg for playback checks
+        if: github.event_name != 'schedule' || github.event.schedule == '3,13,23,33,43,53 * * * *'
+        run: |
+          command -v ffmpeg >/dev/null || (timeout 90s sudo apt-get update -qq && timeout 90s sudo apt-get install -y ffmpeg) || echo "::warning::FFmpeg setup failed; guide already published"
+      - name: Discover live broadcast
+        if: github.event_name != 'schedule' || github.event.schedule == '3,13,23,33,43,53 * * * *'
+        run: python monitor.py --stream-only
       - name: Atomically commit verified data
         id: publish
         run: |
@@ -67,5 +84,12 @@ jobs:
       - name: Report upstream failures
         if: always()
         run: |
-          test -f monitor-errors.txt
-          if [ -s monitor-errors.txt ]; then cat monitor-errors.txt; exit 1; fi
+          test -f guide-errors.txt
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "3,13,23,33,43,53 * * * *" ]; then
+            test -f monitor-errors.txt
+          fi
+          if [ -s guide-errors.txt ] || [ -s monitor-errors.txt ]; then
+            cat guide-errors.txt
+            if [ -f monitor-errors.txt ]; then cat monitor-errors.txt; fi
+            exit 1
+          fi

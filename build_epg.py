@@ -33,10 +33,13 @@ def get_page_html(title):
         "format": "json",
         "prop": "text",
         "redirects": "1",
+        "maxage": "0",
+        "smaxage": "0",
     }
 
     headers = {
-        "User-Agent": "boomerang-classic-epg-builder/1.3"
+        "User-Agent": "boomerang-classic-epg-builder/1.4",
+        "Cache-Control": "no-cache"
     }
 
     response = requests.get(
@@ -285,6 +288,11 @@ def build_epg():
         else:
             stop = start + timedelta(minutes=30)
 
+        # Never stretch a programme across a missing schedule day.
+        if stop - start > timedelta(hours=6):
+            stop = start + timedelta(minutes=30)
+        if stop <= start:
+            continue
         if stop <= now:
             continue
 

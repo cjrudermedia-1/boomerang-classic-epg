@@ -28,6 +28,17 @@ class MonitorTests(unittest.TestCase):
         xml = b'<tv><channel id="boomerang-classic-jpuffle5"/><programme channel="boomerang-classic-jpuffle5" start="20260101000000 +0000" stop="20260101010000 +0000"><title>Show</title></programme></tv>'
         with self.assertRaises(ValueError):
             monitor.guide_coverage(xml, datetime(2026, 12, 5, tzinfo=timezone.utc))
+    def test_partial_current_guide_accepted(self):
+        xml = b'<tv><channel id="boomerang-classic-jpuffle5"/><programme channel="boomerang-classic-jpuffle5" start="20261205120000 +0000" stop="20261205123000 +0000"><title>Show</title></programme></tv>'
+        at = datetime(2026, 12, 5, 12, 15, tzinfo=timezone.utc)
+        self.assertEqual(monitor.guide_coverage(xml, at), datetime(2026, 12, 5, 12, 30, tzinfo=timezone.utc))
+
+    def test_future_guide_structurally_valid(self):
+        xml = b'<tv><channel id="boomerang-classic-jpuffle5"/><programme channel="boomerang-classic-jpuffle5" start="20261205120000 +0000" stop="20261205123000 +0000"><title>Show</title></programme></tv>'
+        self.assertEqual(len(monitor.guide_spans(xml)), 1)
+        with self.assertRaisesRegex(ValueError, "does not cover current time"):
+            monitor.guide_coverage(xml, datetime(2026, 12, 5, 11, 0, tzinfo=timezone.utc))
+
     def test_versioned_guide_stable_stream(self):
         a, b = monitor.make_playlist(b"one"), monitor.make_playlist(b"two")
         self.assertNotEqual(a.splitlines()[0], b.splitlines()[0])

@@ -244,14 +244,14 @@ def make_playlist(guide):
         f'tvg-logo="{build_epg.CHANNEL_ICON}" group-title="DrewLive Fan Made TV",Boomerang Classic\n'
         f'{RAW}/live.m3u8\n').encode()
 
-def refresh_guide(state, problems):
+def refresh_guide(state, problems, force=False):
     try:
         previous = datetime.fromisoformat(state["guide_updated"])
         refresh = now() - previous >= timedelta(minutes=5)
         guide_coverage(GUIDE.read_bytes())
     except Exception:
         refresh = True
-    if refresh:
+    if force or refresh:
         # Build in a temporary directory so a bad scrape never replaces the last good guide.
         cwd = Path.cwd()
         try:
@@ -298,7 +298,7 @@ def main(guide_only=False, stream_only=False):
     playback_health = "unverified"
     guide_health = "checked separately" if stream_only else "unverified"
     if guide_only:
-        guide_health = refresh_guide(state, problems)
+        guide_health = refresh_guide(state, problems, force=True)
         write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
         print("XMLTV:", guide_health)
         for problem in problems:

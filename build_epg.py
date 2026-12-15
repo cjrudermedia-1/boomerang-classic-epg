@@ -53,8 +53,11 @@ def get_page_html(title):
     data = response.json()
 
     if "error" in data:
-        print(f"Skipping unavailable schedule page: {title}")
-        return ""
+        error = data["error"]
+        if error.get("code") in {"missingtitle", "nosuchpage", "invalidtitle"}:
+            print(f"Skipping unavailable schedule page: {title}")
+            return ""
+        raise RuntimeError(f"Fandom API error for {title}: {error.get('code', 'unknown')}")
 
     return data["parse"]["text"]["*"]
 
@@ -69,6 +72,8 @@ def parse_time_to_24_hour(time_text):
     hour = int(match.group(1))
     minute = int(match.group(2))
     ampm = match.group(3)
+    if not 1 <= hour <= 12 or not 0 <= minute <= 59:
+        return None
 
     if ampm == "am" and hour == 12:
         hour = 0
@@ -219,6 +224,7 @@ def get_schedule_rows_for_date(date_obj):
 
             rows.append({
                 "start": start_time,
+                "source_date": date_obj,
                 "show": show,
                 "episode": episode,
             })
@@ -235,6 +241,8 @@ def merge_repeated_blocks(rows):
     for row in rows:
         if (
             merged
+            and row.get("source_date") == merged[-1].get("source_date")
+            and row["start"] - merged[-1]["start"] <= timedelta(hours=1)
             and row["show"] == merged[-1]["show"]
             and row["episode"] == merged[-1]["episode"]
         ):
@@ -252,7 +260,10 @@ def xmltv_datetime(dt):
 def build_epg():
     timezone = ZoneInfo(SCHEDULE_TIMEZONE)
     now = datetime.now(timezone)
-    window_end = now + timedelta(hours=HOURS_AHEAD)
+    # Keep a short history and use a stable horizon instead of changing the
+    # playlist hash on every poll merely because a programme ended.
+    window_start = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
+    window_end = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=3)
 
     all_rows = []
 
@@ -284,7 +295,11 @@ def build_epg():
         start = row["start"]
 
         if index + 1 < len(all_rows):
-            stop = all_rows[index + 1]["start"]
+            next_row = all_rows[index + 1]
+            stop = next_row["start"]
+            # A later page cannot establish a missing prior day's end time.
+            if next_row["source_date"] != row["source_date"] and stop - start > timedelta(minutes=30):
+                stop = start + timedelta(minutes=30)
         else:
             stop = start + timedelta(minutes=30)
 
@@ -293,7 +308,7 @@ def build_epg():
             stop = start + timedelta(minutes=30)
         if stop <= start:
             continue
-        if stop <= now:
+        if stop <= window_start:
             continue
 
         if start >= window_end:

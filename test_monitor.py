@@ -39,6 +39,25 @@ class MonitorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not cover current time"):
             monitor.guide_coverage(xml, datetime(2026, 12, 5, 11, 0, tzinfo=timezone.utc))
 
+    def test_merge_future_and_previous_current(self):
+        at = datetime(2026, 12, 5, 12, 15, tzinfo=timezone.utc)
+        def xml(start, stop, title):
+            return (f'<tv><channel id="{monitor.ID}"/><programme channel="{monitor.ID}" '
+                    f'start="{start} +0000" stop="{stop} +0000"><title>{title}</title></programme></tv>').encode()
+        old = xml("20261205120000", "20261205123000", "Current")
+        new = xml("20261205130000", "20261205133000", "Future")
+        merged = monitor.merge_verified_guide(new, old, at)
+        self.assertEqual(len(monitor.guide_spans(merged)), 2)
+        self.assertIn(b"Current", merged)
+        self.assertIn(b"Future", merged)
+        self.assertEqual(monitor.merge_verified_guide(new, None, at), new)
+        revised = xml("20261205120000", "20261205123000", "Corrected")
+        self.assertNotIn(b"Current", monitor.merge_verified_guide(revised, old, at))
+
+    def test_invalid_clock_values(self):
+        for value in ("0:00 AM", "13:00 PM", "12:60 AM"):
+            self.assertIsNone(monitor.build_epg.parse_time_to_24_hour(value))
+
     def test_versioned_guide_stable_stream(self):
         a, b = monitor.make_playlist(b"one"), monitor.make_playlist(b"two")
         self.assertNotEqual(a.splitlines()[0], b.splitlines()[0])

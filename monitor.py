@@ -212,6 +212,8 @@ def guide_spans(data):
             raise ValueError("Invalid or implausibly long programme")
         spans.append((start, stop))
     spans.sort()
+    if any(a < prior_stop for (_, prior_stop), (a, _) in zip(spans, spans[1:])):
+        raise ValueError("Overlapping XMLTV programmes")
     if not spans:
         raise ValueError("No XMLTV programmes")
     return spans
@@ -244,6 +246,33 @@ def make_playlist(guide):
         f'tvg-logo="{build_epg.CHANNEL_ICON}" group-title="DrewLive Fan Made TV",Boomerang Classic\n'
         f'{RAW}/live.m3u8\n').encode()
 
+def merge_verified_guide(candidate, previous, at):
+    """New listings win; retain unexpired old listings in gaps, never overlaps."""
+    guide_spans(candidate)
+    root = ET.fromstring(candidate)
+    try:
+        guide_spans(previous)
+        old = ET.fromstring(previous)
+    except (ValueError, ET.ParseError, TypeError, KeyError):
+        return candidate
+    def interval(p):
+        return tuple(datetime.strptime(p.attrib[k], "%Y%m%d%H%M%S %z") for k in ("start", "stop"))
+    programmes = root.findall("programme")
+    occupied = [interval(p) for p in programmes]
+    for p in old.findall("programme"):
+        a, b = interval(p)
+        if b > at and not any(a < y and x < b for x, y in occupied):
+            programmes.append(p)
+            occupied.append((a, b))
+    for p in root.findall("programme"):
+        root.remove(p)
+    for p in sorted(programmes, key=lambda p: interval(p)[0]):
+        root.append(p)
+    ET.indent(root, space="  ")
+    result = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    guide_spans(result)
+    return result
+
 def refresh_guide(state, problems, force=False):
     try:
         previous = datetime.fromisoformat(state["guide_updated"])
@@ -266,18 +295,15 @@ def refresh_guide(state, problems, force=False):
             at = now()
             if not any(stop > at for _, stop in spans):
                 raise ValueError("No current or future XMLTV programmes")
-            # Accept partial and future listings without inventing programmes.
-            # Keep existing current coverage if the new scrape omits it entirely.
-            if not any(start <= at < stop for start, stop in spans):
-                try:
-                    guide_coverage(GUIDE.read_bytes(), at)
-                except Exception:
-                    pass
-                else:
-                    raise ValueError("New guide omits existing current coverage")
+            # Preserve previously verified unexpired intervals in gaps while
+            # accepting newly posted future listings immediately.
+            previous = GUIDE.read_bytes() if GUIDE.exists() else None
+            candidate = merge_verified_guide(candidate, previous, at)
+            spans = guide_spans(candidate)
             write_if_changed(GUIDE, candidate)
             write_if_changed(PLAYLIST, make_playlist(candidate))
-            state["guide_updated"] = now().isoformat()
+            if candidate != previous:
+                state["guide_updated"] = now().isoformat()
             print("Latest published programme ends", max(stop for _, stop in spans).isoformat())
         except Exception as exc:
             problems.append("EPG refresh: " + str(exc))

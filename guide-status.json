@@ -1,13 +1,13 @@
 {
-  "checked_at": "2026-12-15T20:16:59.052039+00:00",
-  "current_real_until": null,
-  "current_title": null,
-  "guide_sha256": "d095a939a29a7090d912254a72fd66c333fe861ff8a47e3a398fed8f2f2e56df",
-  "last_guide_change": "2026-12-14T05:37:28.164412+00:00",
-  "latest_programme_end": "2026-12-14T14:00:00-06:00",
-  "next_programme_at": null,
-  "programme_count": 29,
-  "scrape_succeeded": false,
-  "source_status": "no_new_listings",
-  "status": "no_current_listings"
+  "checked_at": "2026-12-16T07:59:52.669800+00:00",
+  "current_real_until": "2026-12-16T15:00:00-06:00",
+  "current_title": "Boruto: Naruto Next Generations",
+  "guide_sha256": "ef181fcda75499f5f5b225005670b5c38f39428fba8e8dab9a8e746577556ad6",
+  "last_guide_change": "2026-12-16T07:59:52.451307+00:00",
+  "latest_programme_end": "2026-12-16T15:00:00-06:00",
+  "next_programme_at": "2026-12-16T02:00:00-06:00",
+  "programme_count": 70,
+  "scrape_succeeded": true,
+  "source_status": "available",
+  "status": "current"
 }

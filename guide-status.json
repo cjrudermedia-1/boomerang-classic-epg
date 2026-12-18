@@ -1,11 +1,11 @@
 {
-  "checked_at": "2026-12-18T07:26:19.882029+00:00",
+  "checked_at": "2026-12-18T07:32:28.064713+00:00",
   "current_real_until": "2026-12-18T15:00:00-06:00",
   "current_title": "Underdog",
   "guide_sha256": "1f13ed3be237dec9a14abc3e7649656190f1e6e3f4c1beb4a87f1a8fff528486",
   "last_guide_change": "2026-12-18T07:26:19.714564+00:00",
   "latest_programme_end": "2026-12-18T15:00:00-06:00",
-  "next_programme_at": "2026-12-18T01:30:00-06:00",
+  "next_programme_at": "2026-12-18T02:00:00-06:00",
   "programme_count": 68,
   "scrape_succeeded": true,
   "source_status": "available",

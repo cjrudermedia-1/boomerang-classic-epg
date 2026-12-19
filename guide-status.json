@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-19T01:46:59.405324+00:00",
+  "checked_at": "2026-12-19T07:00:02.031694+00:00",
   "current_real_until": "2026-12-19T14:00:00-06:00",
-  "current_title": "Charlie and the Chocolate Factory (2005)",
-  "guide_sha256": "90d40fabbdba38beb0c3fac4fe590f0d7a8c40ac56f8d36f0ce85f6ccd7c64e7",
-  "last_guide_change": "2026-12-18T22:43:42.008292+00:00",
+  "current_title": "Boruto: Naruto Next Generations",
+  "guide_sha256": "7b8e65513118320953adca338cc4c18ea58c68dda576fe7968b6e496ec626361",
+  "last_guide_change": "2026-12-19T07:00:01.827192+00:00",
   "latest_programme_end": "2026-12-19T14:00:00-06:00",
-  "next_programme_at": "2026-12-18T20:00:00-06:00",
-  "programme_count": 105,
+  "next_programme_at": "2026-12-19T01:30:00-06:00",
+  "programme_count": 65,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

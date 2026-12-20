@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-20T02:24:44.937209+00:00",
+  "checked_at": "2026-12-20T08:14:47.653025+00:00",
   "current_real_until": "2026-12-20T14:00:00-06:00",
-  "current_title": "The Polar Express (2004)",
-  "guide_sha256": "d3204815a4c1db6a00c8ae2301a37936109ea7a327397b0e19220d85e8b6996f",
-  "last_guide_change": "2026-12-20T02:10:18.584115+00:00",
+  "current_title": "The New Adventures of Flash Gordon",
+  "guide_sha256": "61186c19f8535520f2682518a3b310bd4131c3023800b8d7791532925bb8e561",
+  "last_guide_change": "2026-12-20T08:14:47.500893+00:00",
   "latest_programme_end": "2026-12-20T14:00:00-06:00",
-  "next_programme_at": "2026-12-19T21:00:00-06:00",
-  "programme_count": 104,
+  "next_programme_at": "2026-12-20T02:30:00-06:00",
+  "programme_count": 65,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

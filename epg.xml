@@ -291,4 +291,65 @@
   <programme start="20261220133000 -0600" stop="20261220140000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Fonz and the Happy Days Gang</title>
   </programme>
+  <programme start="20261220140000 -0600" stop="20261220143000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Snooper and Blabber</title>
+  </programme>
+  <programme start="20261220143000 -0600" stop="20261220150000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Yogi's Treasure Hunt</title>
+  </programme>
+  <programme start="20261220150000 -0600" stop="20261220163000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Charlotte's Web (2006)</title>
+    <sub-title lang="en">Charlotte's Web (2006)</sub-title>
+    <desc lang="en">Charlotte's Web (2006)</desc>
+  </programme>
+  <programme start="20261220163000 -0600" stop="20261220170000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Charlotte's Web (2006)</title>
+    <sub-title lang="en">Charlotte's Web (2006)</sub-title>
+    <desc lang="en">Charlotte's Web (2006)</desc>
+  </programme>
+  <programme start="20261220170000 -0600" stop="20261220180000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">My Little Pony: Equestria Girls – Holidays Unwrapped (2019)</title>
+    <sub-title lang="en">My Little Pony: Equestria Girls – Holidays Unwrapped (2019)</sub-title>
+    <desc lang="en">My Little Pony: Equestria Girls – Holidays Unwrapped (2019)</desc>
+  </programme>
+  <programme start="20261220180000 -0600" stop="20261220183000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Amazing World of Gumball</title>
+    <sub-title lang="en">Christmas / The Lie</sub-title>
+    <desc lang="en">Christmas / The Lie</desc>
+  </programme>
+  <programme start="20261220183000 -0600" stop="20261220190000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Johnny Test</title>
+    <sub-title lang="en">Johnny vs. Bling-Bling Boy / Johnny Impossible</sub-title>
+    <desc lang="en">Johnny vs. Bling-Bling Boy / Johnny Impossible</desc>
+  </programme>
+  <programme start="20261220190000 -0600" stop="20261220203000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Polar Express (2004)</title>
+    <sub-title lang="en">The Polar Express (2004)</sub-title>
+    <desc lang="en">The Polar Express (2004)</desc>
+  </programme>
+  <programme start="20261220203000 -0600" stop="20261220210000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Polar Express (2004)</title>
+    <sub-title lang="en">The Polar Express (2004)</sub-title>
+    <desc lang="en">The Polar Express (2004)</desc>
+  </programme>
+  <programme start="20261220210000 -0600" stop="20261220213000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">The Super Beast Scroll Slump!</sub-title>
+    <desc lang="en">The Super Beast Scroll Slump!</desc>
+  </programme>
+  <programme start="20261220213000 -0600" stop="20261220220000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">The Night of the Shooting Stars</sub-title>
+    <desc lang="en">The Night of the Shooting Stars</desc>
+  </programme>
+  <programme start="20261220220000 -0600" stop="20261220223000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">The Parent Teacher Conference!</sub-title>
+    <desc lang="en">The Parent Teacher Conference!</desc>
+  </programme>
+  <programme start="20261220223000 -0600" stop="20261220230000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">The Graduation Exam Begins!</sub-title>
+    <desc lang="en">The Graduation Exam Begins!</desc>
+  </programme>
 </tv>

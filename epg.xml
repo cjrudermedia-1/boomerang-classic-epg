@@ -26,8 +26,8 @@
   </programme>
   <programme start="20261220020000 -0600" stop="20261220023000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The New Adventures of Flash Gordon</title>
-    <sub-title lang="en">Flash Back / The Warrior</sub-title>
-    <desc lang="en">Flash Back / The Warrior</desc>
+    <sub-title lang="en">The Freedom Balloon / Sacrifice of the Volcano Men</sub-title>
+    <desc lang="en">The Freedom Balloon / Sacrifice of the Volcano Men</desc>
   </programme>
   <programme start="20261220023000 -0600" stop="20261220030000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Fantastic Four</title>
@@ -239,8 +239,8 @@
   </programme>
   <programme start="20261221020000 -0600" stop="20261221023000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The New Adventures of Flash Gordon</title>
-    <sub-title lang="en">The Freedom Balloon / Sacrifice of the Volcano Men</sub-title>
-    <desc lang="en">The Freedom Balloon / Sacrifice of the Volcano Men</desc>
+    <sub-title lang="en">Beware of Gifts / The Memory Bank of Ming</sub-title>
+    <desc lang="en">Beware of Gifts / The Memory Bank of Ming</desc>
   </programme>
   <programme start="20261221023000 -0600" stop="20261221030000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Fantastic Four</title>
@@ -267,56 +267,102 @@
   </programme>
   <programme start="20261221050000 -0600" stop="20261221053000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Flintstone Frolics</title>
+    <sub-title lang="en">Be Patient, Fred / Mountain Frustration / Beach Party</sub-title>
+    <desc lang="en">Be Patient, Fred / Mountain Frustration / Beach Party</desc>
   </programme>
   <programme start="20261221053000 -0600" stop="20261221060000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Pink Panther and Pals</title>
+    <sub-title lang="en">Pink Hi-Tops / Land of the Gi-Ants / Pink Thumb</sub-title>
+    <desc lang="en">Pink Hi-Tops / Land of the Gi-Ants / Pink Thumb</desc>
   </programme>
   <programme start="20261221060000 -0600" stop="20261221063000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Snorks</title>
+    <sub-title lang="en">Reefberry Madness / Taming of the Snork</sub-title>
+    <desc lang="en">Reefberry Madness / Taming of the Snork</desc>
   </programme>
   <programme start="20261221063000 -0600" stop="20261221070000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Looney Tunes</title>
+    <sub-title lang="en">Pests for Guests / Two Scent's Worth / Daffy's Southern Exposure</sub-title>
+    <desc lang="en">Pests for Guests / Two Scent's Worth / Daffy's Southern Exposure</desc>
   </programme>
   <programme start="20261221070000 -0600" stop="20261221073000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Tom &amp; Jerry</title>
+    <sub-title lang="en">The Missing Mouse / O Solar Meow / The Milky Waif</sub-title>
+    <desc lang="en">The Missing Mouse / O Solar Meow / The Milky Waif</desc>
   </programme>
   <programme start="20261221073000 -0600" stop="20261221080000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Top Cat</title>
+    <sub-title lang="en">Rafeefleas</sub-title>
+    <desc lang="en">Rafeefleas</desc>
   </programme>
   <programme start="20261221080000 -0600" stop="20261221083000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Yogi's Space Race</title>
+    <sub-title lang="en">Race Through Oz</sub-title>
+    <desc lang="en">Race Through Oz</desc>
   </programme>
   <programme start="20261221083000 -0600" stop="20261221090000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Jetsons</title>
+    <sub-title lang="en">A Visit From Grandpa</sub-title>
+    <desc lang="en">A Visit From Grandpa</desc>
   </programme>
   <programme start="20261221090000 -0600" stop="20261221093000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Dexter's Laboratory</title>
+    <sub-title lang="en">Jurassic Pooch / Orgon Grindor / Dimwit Dexter</sub-title>
+    <desc lang="en">Jurassic Pooch / Orgon Grindor / Dimwit Dexter</desc>
   </programme>
   <programme start="20261221093000 -0600" stop="20261221100000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Pokémon: Diamond and Pearl</title>
+    <sub-title lang="en">Setting the World On Its Buneary!</sub-title>
+    <desc lang="en">Setting the World On Its Buneary!</desc>
   </programme>
   <programme start="20261221100000 -0600" stop="20261221103000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Banana Splits</title>
+    <sub-title lang="en">A Fair Day for Tooly</sub-title>
+    <desc lang="en">A Fair Day for Tooly</desc>
   </programme>
   <programme start="20261221103000 -0600" stop="20261221110000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Magilla Gorilla</title>
+    <sub-title lang="en">Circus Ruckus ∕ Cactus Ruckus ∕ Shot At and Missed</sub-title>
+    <desc lang="en">Circus Ruckus ∕ Cactus Ruckus ∕ Shot At and Missed</desc>
   </programme>
   <programme start="20261221110000 -0600" stop="20261221113000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Quick Draw McGraw</title>
+    <sub-title lang="en">El Kabong Meets El Kazing / Six-Gun Spook / Scat, Scout, Scat</sub-title>
+    <desc lang="en">El Kabong Meets El Kazing / Six-Gun Spook / Scat, Scout, Scat</desc>
   </programme>
   <programme start="20261221113000 -0600" stop="20261221120000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Yogi Bear</title>
+    <sub-title lang="en">Booby Trapped Bear / Gleesome Threesome / Big Brave Bear</sub-title>
+    <desc lang="en">Booby Trapped Bear / Gleesome Threesome / Big Brave Bear</desc>
   </programme>
   <programme start="20261221120000 -0600" stop="20261221123000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Huckleberry Hound</title>
+    <sub-title lang="en">Bird House Blues / Science Friction /  Spud Dud</sub-title>
+    <desc lang="en">Bird House Blues / Science Friction /  Spud Dud</desc>
   </programme>
   <programme start="20261221123000 -0600" stop="20261221130000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Looney Tunes Show</title>
+    <sub-title lang="en">DMV</sub-title>
+    <desc lang="en">DMV</desc>
   </programme>
   <programme start="20261221130000 -0600" stop="20261221133000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Heathcliff and the Catillac Cats</title>
+    <sub-title lang="en">The Super M.A.C. Menace / Journey to the Center of the Earth</sub-title>
+    <desc lang="en">The Super M.A.C. Menace / Journey to the Center of the Earth</desc>
   </programme>
   <programme start="20261221133000 -0600" stop="20261221140000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Flintstones</title>
+    <sub-title lang="en">How to Pick a Fight with Your Wife Without Really Trying</sub-title>
+    <desc lang="en">How to Pick a Fight with Your Wife Without Really Trying</desc>
+  </programme>
+  <programme start="20261221140000 -0600" stop="20261221143000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Loopy De Loop</title>
+    <sub-title lang="en">Happy Go Loopy / Here Kiddie, Kiddie / Fee Fie Foes</sub-title>
+    <desc lang="en">Happy Go Loopy / Here Kiddie, Kiddie / Fee Fie Foes</desc>
+  </programme>
+  <programme start="20261221143000 -0600" stop="20261221150000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Lippy the Lion and Hardy Har Har</title>
+    <sub-title lang="en">Injun Trouble / Mouse in the House / Crazy Cat Capers / Phoney Pony / Egg Experts</sub-title>
+    <desc lang="en">Injun Trouble / Mouse in the House / Crazy Cat Capers / Phoney Pony / Egg Experts</desc>
   </programme>
 </tv>

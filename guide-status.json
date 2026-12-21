@@ -1,13 +1,13 @@
 {
-  "checked_at": "2026-12-21T23:29:31.655322+00:00",
-  "current_real_until": null,
-  "current_title": null,
-  "guide_sha256": "f25455a2eb59029f532eb63ad16b803e6ecb1bf6bc38e600ab5e937bbf2b6fd9",
-  "last_guide_change": "2026-12-21T16:57:58.493359+00:00",
-  "latest_programme_end": "2026-12-21T15:00:00-06:00",
-  "next_programme_at": null,
-  "programme_count": 73,
-  "scrape_succeeded": false,
-  "source_status": "no_new_listings",
-  "status": "no_current_listings"
+  "checked_at": "2026-12-21T23:57:28.786637+00:00",
+  "current_real_until": "2026-12-21T19:00:00-06:00",
+  "current_title": "The Polar Express (2004)",
+  "guide_sha256": "fcef58bada9edd50b9f49ffd4839cecfc7fb0dd6aa3ea0f84ef786f36bf1434a",
+  "last_guide_change": "2026-12-21T23:57:28.558091+00:00",
+  "latest_programme_end": "2026-12-21T19:00:00-06:00",
+  "next_programme_at": "2026-12-21T18:30:00-06:00",
+  "programme_count": 77,
+  "scrape_succeeded": true,
+  "source_status": "available",
+  "status": "current"
 }

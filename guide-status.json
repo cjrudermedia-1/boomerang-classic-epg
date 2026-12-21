@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-21T01:34:30.607769+00:00",
+  "checked_at": "2026-12-21T07:18:33.581747+00:00",
   "current_real_until": "2026-12-21T14:00:00-06:00",
-  "current_title": "The Polar Express (2004)",
-  "guide_sha256": "93cb09de8ab4086f7772357d8b3a3c78bfcf056c48fbaad8bc5ad9053fb43a0b",
-  "last_guide_change": "2026-12-21T01:10:10.739536+00:00",
+  "current_title": "Boruto: Naruto Next Generations",
+  "guide_sha256": "845f8b8e14853e11dc15f8d23342da11282625526815d8eaf09c50151fc21f47",
+  "last_guide_change": "2026-12-21T07:18:33.431159+00:00",
   "latest_programme_end": "2026-12-21T14:00:00-06:00",
-  "next_programme_at": "2026-12-20T20:30:00-06:00",
-  "programme_count": 108,
+  "next_programme_at": "2026-12-21T01:30:00-06:00",
+  "programme_count": 71,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

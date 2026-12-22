@@ -424,21 +424,33 @@
   </programme>
   <programme start="20261223020000 -0600" stop="20261223023000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Secret Squirrel</title>
+    <sub-title lang="en">Hi-Spy / Robot Squid / Wee Winnie Witch</sub-title>
+    <desc lang="en">Hi-Spy / Robot Squid / Wee Winnie Witch</desc>
   </programme>
   <programme start="20261223023000 -0600" stop="20261223030000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Pixie &amp; Dixie</title>
+    <sub-title lang="en">Missile Bound Cat / Boxing Buddy / Hypnotize Surprise</sub-title>
+    <desc lang="en">Missile Bound Cat / Boxing Buddy / Hypnotize Surprise</desc>
   </programme>
   <programme start="20261223030000 -0600" stop="20261223033000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">MGM</title>
+    <sub-title lang="en">Señor Droopy / Red Hot Rangers / Batty Baseball</sub-title>
+    <desc lang="en">Señor Droopy / Red Hot Rangers / Batty Baseball</desc>
   </programme>
   <programme start="20261223033000 -0600" stop="20261223040000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Kwicky Koala Show</title>
+    <sub-title lang="en">Kwicky's Karnival Kapers ∕ Bearly Asleep ∕ Sea Dawg Dirty</sub-title>
+    <desc lang="en">Kwicky's Karnival Kapers ∕ Bearly Asleep ∕ Sea Dawg Dirty</desc>
   </programme>
   <programme start="20261223040000 -0600" stop="20261223043000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Great Grape Ape</title>
+    <sub-title lang="en">S.P.L.A.T's Back (Part 1 &amp; 2)</sub-title>
+    <desc lang="en">S.P.L.A.T's Back (Part 1 &amp; 2)</desc>
   </programme>
   <programme start="20261223043000 -0600" stop="20261223050000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The New Fred and Barney Show</title>
+    <sub-title lang="en">Barney's Chickens</sub-title>
+    <desc lang="en">Barney's Chickens</desc>
   </programme>
   <programme start="20261223050000 -0600" stop="20261223053000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Flintstone Frolics</title>

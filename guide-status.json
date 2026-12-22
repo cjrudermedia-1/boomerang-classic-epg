@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-22T04:08:24.674559+00:00",
+  "checked_at": "2026-12-22T06:33:53.865461+00:00",
   "current_real_until": "2026-12-22T15:00:00-06:00",
-  "current_title": "Boruto: Naruto Next Generations",
-  "guide_sha256": "c3d22a8521bdcaf421d21281a7d83443281d391b2e70fed49c2ecb8c7309d9f2",
-  "last_guide_change": "2026-12-22T04:08:24.522850+00:00",
+  "current_title": "James Bond Jr.",
+  "guide_sha256": "ec11d9165c15eadcd7b8f4ae420f12121eb8dae8774a7e1cda73c41398a66b9f",
+  "last_guide_change": "2026-12-22T06:33:53.710317+00:00",
   "latest_programme_end": "2026-12-22T15:00:00-06:00",
-  "next_programme_at": "2026-12-21T22:30:00-06:00",
-  "programme_count": 113,
+  "next_programme_at": "2026-12-22T01:00:00-06:00",
+  "programme_count": 70,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

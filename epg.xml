@@ -301,17 +301,67 @@
   </programme>
   <programme start="20261223123000 -0600" stop="20261223130000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Looney Tunes Show</title>
+    <sub-title lang="en">A Christmas Carol</sub-title>
+    <desc lang="en">A Christmas Carol</desc>
   </programme>
   <programme start="20261223130000 -0600" stop="20261223133000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Heathcliff and the Catillac Cats</title>
+    <sub-title lang="en">Something Fishy / Christmas Memories</sub-title>
+    <desc lang="en">Something Fishy / Christmas Memories</desc>
   </programme>
   <programme start="20261223133000 -0600" stop="20261223140000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Flintstones</title>
+    <sub-title lang="en">Christmas Flintstone</sub-title>
+    <desc lang="en">Christmas Flintstone</desc>
   </programme>
   <programme start="20261223140000 -0600" stop="20261223143000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Loopy De Loop</title>
+    <title lang="en">A Flintstone Family Christmas (1993)</title>
+    <sub-title lang="en">A Flintstone Family Christmas (1993)</sub-title>
+    <desc lang="en">A Flintstone Family Christmas (1993)</desc>
   </programme>
   <programme start="20261223143000 -0600" stop="20261223150000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Lippy the Lion and Hardy Har Har</title>
+    <title lang="en">Yogi Bear's All Star Comedy Christmas Caper (1982)</title>
+    <sub-title lang="en">Yogi Bear's All Star Comedy Christmas Caper (1982)</sub-title>
+    <desc lang="en">Yogi Bear's All Star Comedy Christmas Caper (1982)</desc>
+  </programme>
+  <programme start="20261223150000 -0600" stop="20261223163000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">An All Dogs Christmas Carol (1998)</title>
+    <sub-title lang="en">An All Dogs Christmas Carol (1998)</sub-title>
+    <desc lang="en">An All Dogs Christmas Carol (1998)</desc>
+  </programme>
+  <programme start="20261223163000 -0600" stop="20261223180000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">My Little Pony: Equestria Girls - Rainbow Rocks (2014)</title>
+    <sub-title lang="en">My Little Pony: Equestria Girls - Rainbow Rocks (2014)</sub-title>
+    <desc lang="en">My Little Pony: Equestria Girls - Rainbow Rocks (2014)</desc>
+  </programme>
+  <programme start="20261223180000 -0600" stop="20261223193000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Kung Fu Panda (2008)</title>
+    <sub-title lang="en">Kung Fu Panda (2008)</sub-title>
+    <desc lang="en">Kung Fu Panda (2008)</desc>
+  </programme>
+  <programme start="20261223193000 -0600" stop="20261223200000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Kung Fu Panda (2008)</title>
+    <sub-title lang="en">Kung Fu Panda (2008)</sub-title>
+    <desc lang="en">Kung Fu Panda (2008)</desc>
+  </programme>
+  <programme start="20261223200000 -0600" stop="20261223213000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Cloudy with a Chance of Meatballs (2009)</title>
+    <sub-title lang="en">Cloudy with a Chance of Meatballs (2009)</sub-title>
+    <desc lang="en">Cloudy with a Chance of Meatballs (2009)</desc>
+  </programme>
+  <programme start="20261223213000 -0600" stop="20261223220000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Cloudy with a Chance of Meatballs (2009)</title>
+    <sub-title lang="en">Cloudy with a Chance of Meatballs (2009)</sub-title>
+    <desc lang="en">Cloudy with a Chance of Meatballs (2009)</desc>
+  </programme>
+  <programme start="20261223220000 -0600" stop="20261223223000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+    <sub-title lang="en">Memories from the Day of Snow</sub-title>
+    <desc lang="en">Memories from the Day of Snow</desc>
+  </programme>
+  <programme start="20261223223000 -0600" stop="20261223230000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Teen Titans</title>
+    <sub-title lang="en">Snowblind</sub-title>
+    <desc lang="en">Snowblind</desc>
   </programme>
 </tv>

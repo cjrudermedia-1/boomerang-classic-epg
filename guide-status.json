@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-23T03:21:10.343367+00:00",
+  "checked_at": "2026-12-23T06:41:35.916568+00:00",
   "current_real_until": "2026-12-23T15:00:00-06:00",
-  "current_title": "Teen Titans Go! vs. Teen Titans (2019)",
-  "guide_sha256": "3d78e057595c30696d948df3e9cce42c9cadd2310a9a6bb90715783f3733a5de",
-  "last_guide_change": "2026-12-22T20:34:46.442520+00:00",
+  "current_title": "Krypto the Superdog",
+  "guide_sha256": "d3f7365c1e5f60a726a6820976f31809ba7f27d59272e263ac71e5548b7b3ae1",
+  "last_guide_change": "2026-12-23T06:41:35.740059+00:00",
   "latest_programme_end": "2026-12-23T15:00:00-06:00",
-  "next_programme_at": "2026-12-22T21:30:00-06:00",
-  "programme_count": 110,
+  "next_programme_at": "2026-12-23T01:00:00-06:00",
+  "programme_count": 70,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

@@ -269,4 +269,37 @@
   <programme start="20261224090000 -0600" stop="20261224093000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Dexter's Laboratory</title>
   </programme>
+  <programme start="20261224093000 -0600" stop="20261224100000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Pokémon: Diamond and Pearl</title>
+  </programme>
+  <programme start="20261224100000 -0600" stop="20261224103000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Banana Splits</title>
+  </programme>
+  <programme start="20261224103000 -0600" stop="20261224110000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Magilla Gorilla</title>
+  </programme>
+  <programme start="20261224110000 -0600" stop="20261224113000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Quick Draw McGraw</title>
+  </programme>
+  <programme start="20261224113000 -0600" stop="20261224120000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Yogi Bear</title>
+  </programme>
+  <programme start="20261224120000 -0600" stop="20261224123000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Huckleberry Hound</title>
+  </programme>
+  <programme start="20261224123000 -0600" stop="20261224130000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Looney Tunes Show</title>
+    <sub-title lang="en">A Christmas Carol</sub-title>
+    <desc lang="en">A Christmas Carol</desc>
+  </programme>
+  <programme start="20261224130000 -0600" stop="20261224133000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Heathcliff and the Catillac Cats</title>
+    <sub-title lang="en">Something Fishy / Christmas Memories</sub-title>
+    <desc lang="en">Something Fishy / Christmas Memories</desc>
+  </programme>
+  <programme start="20261224133000 -0600" stop="20261224140000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Flintstones</title>
+    <sub-title lang="en">Christmas Flintstone</sub-title>
+    <desc lang="en">Christmas Flintstone</desc>
+  </programme>
 </tv>

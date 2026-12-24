@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-24T02:34:02.328751+00:00",
+  "checked_at": "2026-12-24T06:34:38.028134+00:00",
   "current_real_until": "2026-12-24T09:30:00-06:00",
-  "current_title": "Cloudy with a Chance of Meatballs (2009)",
-  "guide_sha256": "d74eec2309016623a34abbef038535d1438ca51f9d868f7cde81251cfcddce7e",
-  "last_guide_change": "2026-12-23T22:08:09.644613+00:00",
+  "current_title": "Batman: The Animated Series",
+  "guide_sha256": "af7f60125c6c8085987c5949531d3a249bc2519ae9750ed8c7165e30d8766c96",
+  "last_guide_change": "2026-12-24T06:34:37.833330+00:00",
   "latest_programme_end": "2026-12-24T09:30:00-06:00",
-  "next_programme_at": "2026-12-23T21:30:00-06:00",
-  "programme_count": 99,
+  "next_programme_at": "2026-12-24T01:00:00-06:00",
+  "programme_count": 59,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

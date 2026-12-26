@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-26T04:45:16.324475+00:00",
+  "checked_at": "2026-12-26T06:53:40.265273+00:00",
   "current_real_until": "2026-12-26T23:00:00-06:00",
-  "current_title": "Boruto: Naruto Next Generations",
-  "guide_sha256": "dad5c890a34f994f8075bc1647fa07817688c864cd97d227b2d7ccc2aa7a700e",
-  "last_guide_change": "2026-12-26T04:45:16.125078+00:00",
+  "current_title": "The Powerpuff Girls: 'Twas the Fight Before Christmas (2003)",
+  "guide_sha256": "69644f83c3e70e102c7baebf30970c2c7d6cbe76d765b9cb353161c73414c64c",
+  "last_guide_change": "2026-12-26T06:53:40.073537+00:00",
   "latest_programme_end": "2026-12-26T23:00:00-06:00",
-  "next_programme_at": "2026-12-25T23:00:00-06:00",
-  "programme_count": 113,
+  "next_programme_at": "2026-12-26T01:00:00-06:00",
+  "programme_count": 70,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

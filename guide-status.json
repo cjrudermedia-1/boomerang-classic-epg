@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-27T05:58:01.394407+00:00",
+  "checked_at": "2026-12-27T07:50:34.558361+00:00",
   "current_real_until": "2026-12-27T23:00:00-06:00",
-  "current_title": "Boruto: Naruto Next Generations",
-  "guide_sha256": "a03100189e9f2644cbae4968121082a6f313916971a4d2032845b75d8021e428",
-  "last_guide_change": "2026-12-27T05:58:01.242670+00:00",
+  "current_title": "Sealab 2020",
+  "guide_sha256": "a5d335e1562efb2ab7a51b66a0d1227308ca7a3d5bb70323b7d34fd8e2a6a055",
+  "last_guide_change": "2026-12-27T07:50:34.430585+00:00",
   "latest_programme_end": "2026-12-27T23:00:00-06:00",
-  "next_programme_at": "2026-12-27T00:00:00-06:00",
-  "programme_count": 115,
+  "next_programme_at": "2026-12-27T02:00:00-06:00",
+  "programme_count": 79,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

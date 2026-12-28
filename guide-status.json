@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-28T10:38:50.472231+00:00",
+  "checked_at": "2026-12-28T20:57:00.742847+00:00",
   "current_real_until": "2026-12-28T15:00:00-06:00",
-  "current_title": "The Adventures of Gulliver",
-  "guide_sha256": "9b7a7ad61dc4c3842b06ca9215c6842240113c5b539c2eea6f6ad6068feb9445",
-  "last_guide_change": "2026-12-28T10:16:32.964853+00:00",
+  "current_title": "Lippy the Lion and Hardy Har Har",
+  "guide_sha256": "7119cbf6356addfaa6def55100da0399ed584fe402bdee9ac8d87706e1943904",
+  "last_guide_change": "2026-12-28T20:57:00.569889+00:00",
   "latest_programme_end": "2026-12-28T15:00:00-06:00",
-  "next_programme_at": "2026-12-28T05:00:00-06:00",
-  "programme_count": 66,
+  "next_programme_at": null,
+  "programme_count": 60,
   "scrape_succeeded": true,
   "source_status": "available",
   "status": "current"

@@ -215,38 +215,20 @@
   <programme start="20261228030000 -0600" stop="20261228033000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Mighty Hercules</title>
   </programme>
-  <programme start="20261228033000 -0600" stop="20261228040000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Moby Dick and Mighty Mightor</title>
-    <sub-title lang="en">The Stone Men ∕ The Sinister Sea Saucer ∕ The Scorpion Men</sub-title>
-    <desc lang="en">The Stone Men ∕ The Sinister Sea Saucer ∕ The Scorpion Men</desc>
+  <programme start="20261228033000 -0600" stop="20261228050000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Technical Difficulties (Off-Air)</title>
+    <sub-title lang="en">Technical Difficulties (Off-Air)</sub-title>
+    <desc lang="en">Technical Difficulties (Off-Air)</desc>
   </programme>
-  <programme start="20261228040000 -0600" stop="20261228043000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Valley of the Dinosaurs</title>
-    <sub-title lang="en">S.O.S.</sub-title>
-    <desc lang="en">S.O.S.</desc>
+  <programme start="20261228050000 -0600" stop="20261228063000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Technical Difficulties (Off-Air)</title>
+    <sub-title lang="en">Technical Difficulties (Off-Air)</sub-title>
+    <desc lang="en">Technical Difficulties (Off-Air)</desc>
   </programme>
-  <programme start="20261228043000 -0600" stop="20261228050000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Adventures of Gulliver</title>
-    <sub-title lang="en">Hurricane Island</sub-title>
-    <desc lang="en">Hurricane Island</desc>
-  </programme>
-  <programme start="20261228050000 -0600" stop="20261228053000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Flintstone Frolics</title>
-  </programme>
-  <programme start="20261228053000 -0600" stop="20261228060000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Pink Panther and Pals</title>
-  </programme>
-  <programme start="20261228060000 -0600" stop="20261228063000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Snorks</title>
-  </programme>
-  <programme start="20261228063000 -0600" stop="20261228070000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Looney Tunes</title>
-  </programme>
-  <programme start="20261228070000 -0600" stop="20261228073000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Tom &amp; Jerry</title>
-  </programme>
-  <programme start="20261228073000 -0600" stop="20261228080000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Top Cat</title>
+  <programme start="20261228063000 -0600" stop="20261228080000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Technical Difficulties (Off-Air)</title>
+    <sub-title lang="en">Technical Difficulties (Off-Air)</sub-title>
+    <desc lang="en">Technical Difficulties (Off-Air)</desc>
   </programme>
   <programme start="20261228080000 -0600" stop="20261228083000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Yogi's Space Race</title>

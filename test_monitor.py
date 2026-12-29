@@ -8,6 +8,16 @@ import monitor
 import guide_status
 
 class MonitorTests(unittest.TestCase):
+    def test_web_fallback_separate_from_iptv(self):
+        import pages
+        old = "https://rumble.com/vold-boomerang-classic-247.html"
+        failed = pages.render({"page":old}, {"playback_status":"failed"})
+        self.assertIn(monitor.SEED, failed)
+        self.assertIn("Unverified", failed)
+        self.assertNotIn(old, failed)
+        self.assertIn(old, pages.render({"page":old}, {"playback_status":"validated"}))
+        self.assertNotIn("bad.test", pages.render({"page":"https://bad.test/vold-x.html"}, {"playback_status":"validated"}))
+
     def test_discovery(self):
         html = '<rum-card video-title="Boomerang Classic 24/7" creator-name="Jpuffle5" url="/vnew-boomerang-classic-247.html?x=1"></rum-card><rum-card video-title="Other stream" url="/vno-other.html"></rum-card>'
         self.assertEqual(monitor.discover_pages(html), ["https://rumble.com/vnew-boomerang-classic-247.html"])

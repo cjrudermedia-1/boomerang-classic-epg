@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
     paths:
+      - pages.py
       - broadcast.json
       - monitor.py
       - test_monitor.py
@@ -110,7 +111,7 @@ jobs:
           mkdir public_site
           cp epg.xml playlist.m3u live.m3u8 state.json guide-status.json public_site/
           if [ -f stream-status.json ]; then cp stream-status.json public_site/; fi
-          printf '<!doctype html><html><head><title>Boomerang Classic</title></head><body><h1>Boomerang Classic</h1><a href="playlist.m3u">Playlist</a> | <a href="epg.xml">EPG</a> | <a href="state.json">Last verified source</a> | <a href="guide-status.json">EPG health</a></body></html>' > public_site/index.html
+          python pages.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

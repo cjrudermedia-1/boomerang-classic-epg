@@ -36,7 +36,7 @@ source failure is reported even when retained guide coverage is current.
 The full monitor writes `stream-status.json` with independent discovery,
 playback and last verified timestamps. It contains no stream URLs. A guide-only
 run does not update or imply playback health. A code push runs the guide and
-regressions without making a playback request. The existing full monitoring
+regressions before checking playback. The existing full monitoring
 schedule and manual full checks remain unchanged.
 
 Ledger's independent guide heartbeat notices stale or expiring coverage even

@@ -113,7 +113,12 @@ class MonitorTests(unittest.TestCase):
                 with patch("builtins.print"):
                     monitor.main()
             self.assertEqual(paths["MASTER"].read_text(), master)
-            self.assertEqual(json.loads(paths["STATE"].read_text()), state)
+            updated = json.loads(paths["STATE"].read_text())
+            self.assertEqual({key: updated[key] for key in state}, state)
+            status = json.loads((root / "stream-status.json").read_text())
+            self.assertEqual(status["checked_at"], at.isoformat())
+            self.assertEqual(status["playback_status"], "failed" if playback_error else "validated (last known source)")
+            self.assertNotIn("rumble_hls", status)
             return errors.read_text(), (root / "summary.md").read_text()
 
     def test_blocked_discovery_with_working_playback_is_warning(self):
@@ -194,6 +199,77 @@ class ScheduleTests(unittest.TestCase):
         _, errors, status = self.refresh(b"<bad>", monitor.build_epg.NoListings())
         self.assertTrue(errors[0].startswith("Published EPG:"))
         self.assertEqual(status["status"], "invalid")
+
+    def test_partial_sweep_keeps_verified_programmes(self):
+        def build():
+            Path("epg.xml").write_bytes(self.xml(20))
+            return {"failed_dates": ["fixture"], "programme_count": 1}
+        data, errors, status = self.refresh(self.xml(18), build)
+        self.assertEqual(status["status"], "current")
+        self.assertEqual(status["source_status"], "partial")
+        self.assertFalse(status["scrape_succeeded"])
+        self.assertTrue(errors and "partial" in errors[0])
+        self.assertEqual(len(monitor.guide_spans(data)), 1)
+        self.assertEqual(status["last_source_check"], self.at.isoformat())
+
+    def test_partial_later_date_does_not_discard_current(self):
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+        import os
+        now = datetime.now(ZoneInfo(monitor.build_epg.SCHEDULE_TIMEZONE))
+        calls = []
+        def pages(date):
+            calls.append(date)
+            if date == now.date():
+                return [{"start": now.replace(hour=12, minute=0, second=0, microsecond=0),
+                         "source_date": date, "show": "Fixture", "episode": "One"}]
+            if date == now.date() + timedelta(days=1):
+                raise monitor.build_epg.ScheduleAccessLimited("HTTP 429")
+            return []
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path.cwd()
+            try:
+                os.chdir(tmp)
+                with patch.object(monitor.build_epg, "get_schedule_rows_for_date", side_effect=pages):
+                    result = monitor.build_epg.build_epg()
+                self.assertEqual(result["programme_count"], 1)
+                self.assertEqual(len(result["failed_dates"]), 1)
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(len(monitor.guide_spans(Path("epg.xml").read_bytes())), 1)
+            finally:
+                os.chdir(old)
+
+    def test_forbidden_stops_after_one_request(self):
+        requests = monitor.build_epg.requests
+        response = requests.Response()
+        response.status_code = 403
+        with patch.object(requests, "get", return_value=response) as get:
+            with self.assertRaises(monitor.build_epg.ScheduleAccessLimited):
+                monitor.build_epg.get_page_html("Fixture")
+            self.assertEqual(get.call_count, 1)
+
+    def test_long_rate_limit_defers_instead_of_retrying(self):
+        requests = monitor.build_epg.requests
+        response = requests.Response()
+        response.status_code = 429
+        response.headers["Retry-After"] = "120"
+        with patch.object(requests, "get", return_value=response) as get, patch.object(monitor.build_epg.time,"sleep") as sleep:
+            with self.assertRaises(monitor.build_epg.ScheduleAccessLimited):
+                monitor.build_epg.get_page_html("Fixture")
+            self.assertEqual(get.call_count, 1)
+            sleep.assert_not_called()
+
+    def test_transient_failure_retries_once(self):
+        requests = monitor.build_epg.requests
+        failure = requests.Response()
+        failure.status_code = 503
+        with patch.object(requests, "get") as get, patch.object(monitor.build_epg.time,"sleep"):
+            from unittest.mock import Mock
+            success = Mock()
+            success.json.return_value = {"parse":{"text":{"*":"<html>fixture</html>"}}}
+            get.side_effect = [failure, success]
+            self.assertEqual(monitor.build_epg.get_page_html("Fixture"), "<html>fixture</html>")
+            self.assertEqual(get.call_count, 2)
 
     def test_unknown_page_is_not_a_schedule_gap(self):
         with patch.object(monitor.build_epg.requests, "get") as get:

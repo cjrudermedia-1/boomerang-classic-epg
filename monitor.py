@@ -279,7 +279,7 @@ def merge_verified_guide(candidate, previous, at):
 
 def refresh_guide(state, problems, force=False):
     try:
-        previous = datetime.fromisoformat(state["guide_updated"])
+        previous = datetime.fromisoformat(state.get("guide_checked_at") or state["guide_updated"])
         refresh = now() - previous >= timedelta(minutes=5)
         guide_coverage(GUIDE.read_bytes())
     except Exception:
@@ -292,7 +292,7 @@ def refresh_guide(state, problems, force=False):
             with tempfile.TemporaryDirectory() as tmp:
                 try:
                     os.chdir(tmp)
-                    build_epg.build_epg()
+                    result = build_epg.build_epg()
                     candidate = Path("epg.xml").read_bytes()
                 finally:
                     os.chdir(cwd)
@@ -310,13 +310,22 @@ def refresh_guide(state, problems, force=False):
             if candidate != previous:
                 state["guide_updated"] = now().isoformat()
             print("Latest published programme ends", max(stop for _, stop in spans).isoformat())
-            outcome = "available"
+            failed_dates = result.get("failed_dates", []) if isinstance(result, dict) else []
+            if failed_dates:
+                outcome = "partial"
+                problems.append("EPG refresh: partial schedule sweep; retained verified listings")
+            else:
+                outcome = "available"
+                state["last_successful_guide_scrape"] = at.isoformat()
         except build_epg.NoListings as exc:
             outcome = "no_new_listings"
             print(f"::warning::{exc}. Keeping the last verified guide and retrying next run.")
         except Exception as exc:
             outcome = "failed"
             problems.append("EPG refresh: " + str(exc))
+    if force or refresh:
+        state["guide_checked_at"] = now().isoformat()
+        state["guide_source_status"] = outcome
     try:
         end = guide_coverage(GUIDE.read_bytes())
         guide_health = "validated through " + end.isoformat()
@@ -381,6 +390,19 @@ def main(guide_only=False, stream_only=False):
     if not stream_only:
         guide_health, _ = refresh_guide(state, problems)
     write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
+    status_path = STATE.with_name("stream-status.json")
+    try:
+        previous_status = json.loads(status_path.read_text())
+    except (OSError, ValueError):
+        previous_status = {}
+    checked = now().isoformat()
+    stream_status = {
+        "checked_at": checked,
+        "discovery_status": discovery_health,
+        "playback_status": playback_health,
+        "last_verified_at": checked if playback_health.startswith("validated") else previous_status.get("last_verified_at"),
+    }
+    write_if_changed(status_path, (json.dumps(stream_status, indent=2, sort_keys=True) + "\n").encode())
     health = (
         f"Discovery: {discovery_health}\n"
         f"Playback: {playback_health}\n"

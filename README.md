@@ -23,3 +23,27 @@ Use cron-job.org with a POST request every five minutes (UTC), URL `https://api.
 ### Immediate Ledger refresh
 
 After an XMLTV change is successfully pushed, the workflow dispatches Ledger's sync with trigger `boomerang` if the repository Actions secret `LEDGER_DISPATCH_TOKEN` is configured. Create a separate fine-grained token scoped only to kibble-ledger with Actions: Read and write, then save it as a secret in this repository. Do not commit tokens. If absent or rejected, the existing 30-minute Ledger timer is the fallback. A dispatch starts a sync, not a guaranteed completed publication.
+
+### Independent schedule health and recovery
+
+Schedule requests prioritize today and tomorrow, retry transient failures at
+most once, and stop the date sweep on a denial or a long rate-limit cooldown.
+A partial sweep can publish verified intervals without replacing them with
+invented listings. The health report shows the last source check separately
+from the last guide change and last complete successful scrape. A partial
+source failure is reported even when retained guide coverage is current.
+
+The full monitor writes `stream-status.json` with independent discovery,
+playback and last verified timestamps. It contains no stream URLs. A guide-only
+run does not update or imply playback health. A code push runs the guide and
+regressions without making a playback request. The existing full monitoring
+schedule and manual full checks remain unchanged.
+
+Ledger's independent guide heartbeat notices stale or expiring coverage even
+when a playlist refresh is intentionally skipped. Its optional
+`BOOMERANG_GUIDE_DISPATCH_TOKEN` secret must be scoped only to this repository
+with Actions read/write permission; it enables a guide-only recovery request
+from Ledger's half-hour timer when the native scheduler is delayed. No token
+is installed automatically. A healthy guide cannot verify or restore an
+unavailable live endpoint. The last known stream is not declared healthy if
+validation fails.

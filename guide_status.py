@@ -12,6 +12,8 @@ def report(data, state, outcome, at):
     result = {
         "checked_at": at.isoformat(),
         "last_guide_change": state.get("guide_updated"),
+        "last_successful_scrape": state.get("last_successful_guide_scrape"),
+        "last_source_check": state.get("guide_checked_at"),
         "status": "invalid",
         "current_title": None,
         "current_real_until": None,

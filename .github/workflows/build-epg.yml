@@ -83,11 +83,12 @@ jobs:
             echo "::warning::Ledger dispatch failed; normal Ledger timer remains active"
           fi
       - name: Install FFmpeg for playback checks
-        if: (github.event_name != 'schedule' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
+        if: (github.event_name == 'workflow_dispatch' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
         run: |
           command -v ffmpeg >/dev/null || (timeout 90s sudo apt-get update -qq && timeout 90s sudo apt-get install -y ffmpeg) || echo "::warning::FFmpeg setup failed; guide already published"
       - name: Discover live broadcast
-        if: (github.event_name != 'schedule' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
+        id: stream_check
+        if: (github.event_name == 'workflow_dispatch' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
         run: python monitor.py --stream-only
       - name: Atomically commit verified data
         id: publish
@@ -95,6 +96,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add epg.xml playlist.m3u live.m3u8 state.json
+          if [ -f stream-status.json ]; then git add stream-status.json; fi
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -106,6 +108,7 @@ jobs:
         run: |
           mkdir public_site
           cp epg.xml playlist.m3u live.m3u8 state.json guide-status.json public_site/
+          if [ -f stream-status.json ]; then cp stream-status.json public_site/; fi
           printf '<!doctype html><html><head><title>Boomerang Classic</title></head><body><h1>Boomerang Classic</h1><a href="playlist.m3u">Playlist</a> | <a href="epg.xml">EPG</a> | <a href="state.json">Last verified source</a> | <a href="guide-status.json">EPG health</a></body></html>' > public_site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
@@ -117,7 +120,7 @@ jobs:
         if: always()
         run: |
           test -f guide-errors.txt
-          if { [ "${{ github.event_name }}" != "schedule" ] && [ "${{ inputs.guide_only }}" != "true" ]; } || [ "${{ github.event.schedule }}" = "3,13,23,33,43,53 * * * *" ]; then
+          if [ "${{ steps.stream_check.outcome }}" != "skipped" ]; then
             test -f monitor-errors.txt
           fi
           if [ -s guide-errors.txt ] || [ -s monitor-errors.txt ]; then

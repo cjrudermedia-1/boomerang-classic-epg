@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import re
+import time
+from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
 
 import requests
@@ -26,6 +28,56 @@ class NoListings(RuntimeError):
     """All schedule requests completed but none supplied usable listings."""
 
 
+class ScheduleAccessLimited(RuntimeError):
+    """The schedule service refused or rate-limited requests; stop this sweep."""
+
+
+def retry_delay(response):
+    """Honor a short Retry-After; defer longer cooldowns to a later run."""
+    value = response.headers.get("Retry-After")
+    if not value:
+        return None
+    try:
+        return max(0, float(value))
+    except ValueError:
+        try:
+            until = parsedate_to_datetime(value)
+            return max(0, (until - datetime.now(until.tzinfo)).total_seconds())
+        except (ValueError, TypeError, OverflowError):
+            return None
+
+
+def request_schedule(params, headers):
+    # Two attempts at most. Do not bypass a denial or continue hammering a
+    # service that requests a cooldown. Bounded network time per date.
+    for attempt in range(2):
+        try:
+            response = requests.get(WIKI_API, params=params, headers=headers,
+                                    timeout=(8, 15))
+            response.raise_for_status()
+            return response
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt:
+                raise
+            time.sleep(2)
+        except requests.HTTPError as exc:
+            status = getattr(exc.response, "status_code", None)
+            if status == 403:
+                raise ScheduleAccessLimited("Schedule source returned HTTP 403") from None
+            if status == 429:
+                delay = retry_delay(exc.response)
+                if attempt or delay is None or delay > 10:
+                    raise ScheduleAccessLimited("Schedule source requested a cooldown (HTTP 429)") from None
+                time.sleep(delay)
+            elif status in {500, 502, 503, 504} and not attempt:
+                delay = retry_delay(exc.response)
+                if delay is not None and delay > 10:
+                    raise ScheduleAccessLimited("Schedule source requested a cooldown") from None
+                time.sleep(2 if delay is None else delay)
+            else:
+                raise
+
+
 def date_to_page_title(date_obj):
     return f"{date_obj.strftime('%B')} {date_obj.day}, {date_obj.year}"
 
@@ -46,13 +98,7 @@ def get_page_html(title):
         "Cache-Control": "no-cache"
     }
 
-    response = requests.get(
-        WIKI_API,
-        params=params,
-        headers=headers,
-        timeout=30,
-    )
-    response.raise_for_status()
+    response = request_schedule(params, headers)
 
     data = response.json()
 
@@ -277,15 +323,22 @@ def build_epg():
     window_end = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=3)
 
     all_rows = []
-
-    # Pull yesterday through four days ahead so shifted times around
-    # midnight still cover the next 48 hours.
-    for day_offset in range(-1, 5):
+    failed_dates = []
+    # Request today/tomorrow first so a later upstream problem does not
+    # discard an already obtained current schedule. Stop on access limits.
+    for day_offset in (0, 1, -1, 2, 3, 4):
         date_obj = (now + timedelta(days=day_offset)).date()
-        page_rows = get_schedule_rows_for_date(date_obj)
-
+        try:
+            page_rows = get_schedule_rows_for_date(date_obj)
+        except ScheduleAccessLimited as exc:
+            failed_dates.append(str(date_obj))
+            print(f"::warning::{exc}; remaining schedule dates deferred")
+            break
+        except (requests.RequestException, ValueError, RuntimeError, KeyError, TypeError) as exc:
+            failed_dates.append(str(date_obj))
+            print(f"::warning::{date_obj}: schedule request failed ({type(exc).__name__})")
+            continue
         print(f"{date_obj}: found {len(page_rows)} schedule rows")
-
         all_rows.extend(page_rows)
 
     all_rows.sort(key=lambda row: row["start"])
@@ -356,6 +409,8 @@ def build_epg():
         programme_count += 1
 
     if programme_count == 0:
+        if failed_dates:
+            raise RuntimeError("Schedule sweep incomplete and no valid listings were obtained")
         raise NoListings("No listings posted in the guide window")
 
     tree = ET.ElementTree(tv)
@@ -363,6 +418,7 @@ def build_epg():
     tree.write("epg.xml", encoding="utf-8", xml_declaration=True)
 
     print(f"Successfully generated {programme_count} EPG entries.")
+    return {"failed_dates": failed_dates, "programme_count": programme_count}
 
 
 if __name__ == "__main__":

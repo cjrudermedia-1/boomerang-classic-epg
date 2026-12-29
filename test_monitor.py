@@ -91,7 +91,27 @@ class MonitorTests(unittest.TestCase):
                 'video-eid="MxhHnFntu4c" creator-live="" duration="0" '
                 'url="https://rumble.com/v7j98bg-boomerang-classic-247.html?e9s=src_v1_upp_l">'
                 '7 LIVE Boomerang Classic 24/7</rum-card-video>')
-        self.assertEqual(monitor.discover_pages(html), [monitor.SEED])
+        self.assertEqual(monitor.discover_pages(html), ["https://rumble.com/v7j98bg-boomerang-classic-247.html"])
+
+    def test_rss_links(self):
+        rss = '<rss><channel><item><link>https://rumble.com/vnew-boomerang-classic-247.html?x=1</link></item><item><link>https://other.invalid/vx-boomerang-classic-247.html</link></item></channel></rss>'
+        self.assertEqual(monitor.discover_pages(rss), ["https://rumble.com/vnew-boomerang-classic-247.html"])
+
+    def test_embed_hint_attached_when_listing_includes_current_page(self):
+        with patch.object(monitor, "fetch", return_value=f'<a href="{monitor.SEED}">Live</a>'), patch.object(monitor, "resolve", return_value=("master", {})) as resolve:
+            monitor.discover({"page":"old", "embed":"vold"})
+            resolve.assert_called_once_with(monitor.SEED, monitor.SEED_EMBED)
+
+    def test_hint_still_requires_live_metadata(self):
+        with patch.object(monitor, "fetch", side_effect=[RuntimeError("offline"), json.dumps({"title":"Boomerang Classic", "author":{"name":"Jpuffle5"}, "live":0})]):
+            with self.assertRaisesRegex(ValueError, "not live"):
+                monitor.resolve(monitor.SEED, monitor.SEED_EMBED)
+
+    def test_preserves_seed_when_many_old_listings(self):
+        html = "".join(f'<a href="/v{i}-boomerang-classic.html">Live</a>' for i in range(14))
+        with patch.object(monitor, "fetch", return_value=html), patch.object(monitor, "resolve", side_effect=[ValueError()] * 10 + [("ok", {})]) as resolve:
+            self.assertEqual(monitor.discover({})[0], "ok")
+            resolve.assert_called_with(monitor.SEED, monitor.SEED_EMBED)
 
     def run_blocked_discovery(self, playback_error=None, guide_error=None):
         at = datetime(2026, 12, 5, 21, 55, tzinfo=timezone.utc)

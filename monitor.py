@@ -18,7 +18,11 @@ import build_epg
 
 RAW = "https://raw.githubusercontent.com/cjrudermedia-1/boomerang-classic-epg/main"
 PROFILE = "https://rumble.com/user/Jpuffle5"
-SEED = "https://rumble.com/v7j98bg-boomerang-classic-247.html"
+BROADCAST = json.loads(Path(__file__).with_name("broadcast.json").read_text())
+SEED = BROADCAST["page"]
+SEED_EMBED = BROADCAST["embed"]
+if not re.fullmatch(r"https://rumble\.com/v[a-z0-9]+-boomerang-classic-247\.html", SEED) or not re.fullmatch(r"v[a-z0-9]+", SEED_EMBED):
+    raise ValueError("Invalid Boomerang page or embed ID")
 ID = build_epg.CHANNEL_ID
 STATE = Path("state.json")
 GUIDE = Path("epg.xml")
@@ -53,6 +57,18 @@ def page_url(url):
     return None
 
 def discover_pages(html):
+    # RSS item links are text nodes, not HTML anchors.
+    if html.lstrip().startswith(("<?xml", "<rss", "<feed")):
+        root = ET.fromstring(html)
+        pages = []
+        for item in root.findall(".//{*}item") + root.findall(".//{*}entry"):
+            link = item.find("{*}link")
+            if link is None:
+                continue
+            page = page_url((link.get("href") or link.text or "").strip())
+            if page and "boomerang-classic" in page and page not in pages:
+                pages.append(page)
+        return pages
     soup = BeautifulSoup(html, "html.parser")
     found = []
     for card in soup.select("[video-title][url]"):
@@ -171,10 +187,12 @@ def discover(state):
 
     def try_pages(pages):
         for page in pages:
-            if not page or page in seen or len(seen) >= 12:
+            if not page or page in seen or (len(seen) >= 10 and page not in (SEED, state.get("page"))):
                 continue
             seen.add(page)
             try:
+                if page == SEED:
+                    return resolve(page, SEED_EMBED)
                 if page == state.get("page") and state.get("embed"):
                     return resolve(page, state["embed"])
                 return resolve(page)
@@ -193,7 +211,7 @@ def discover(state):
         selected = try_pages(pages)
         if selected:
             return selected
-    selected = try_pages((state.get("page"), SEED))
+    selected = try_pages((SEED, state.get("page")))
     if selected:
         return selected
     raise RuntimeError("No validated Boomerang Classic broadcast: " + "; ".join(errors))

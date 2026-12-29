@@ -47,3 +47,11 @@ from Ledger's half-hour timer when the native scheduler is delayed. No token
 is installed automatically. A healthy guide cannot verify or restore an
 unavailable live endpoint. The last known stream is not declared healthy if
 validation fails.
+
+### Replacement broadcasts
+
+The monitor reads public profile links and RSS or Atom entries. The page and
+public player ID from Rumble's Embed dialog in `broadcast.json` are a fallback
+for one broadcast, never a playback verdict. A replacement still needs matching
+broadcaster, title, live flags, recent media and a successful video decode.
+Code and hint pushes run the full check after the independent guide update.

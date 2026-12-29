@@ -1,13 +1,13 @@
 {
-  "checked_at": "2026-12-28T21:11:36.805440+00:00",
-  "current_real_until": null,
-  "current_title": null,
-  "guide_sha256": "7119cbf6356addfaa6def55100da0399ed584fe402bdee9ac8d87706e1943904",
-  "last_guide_change": "2026-12-28T20:57:00.569889+00:00",
-  "latest_programme_end": "2026-12-28T15:00:00-06:00",
-  "next_programme_at": null,
-  "programme_count": 60,
-  "scrape_succeeded": false,
-  "source_status": "no_new_listings",
-  "status": "no_current_listings"
+  "checked_at": "2026-12-29T03:36:31.822187+00:00",
+  "current_real_until": "2026-12-28T22:30:00-06:00",
+  "current_title": "He-Man & She-Ra: A Christmas Special (1985)",
+  "guide_sha256": "de9e0c7cab0ee3dce5e4e952017503e09657dbf6aa0580103afcbd680ff61997",
+  "last_guide_change": "2026-12-29T03:36:31.668629+00:00",
+  "latest_programme_end": "2026-12-29T15:00:00-06:00",
+  "next_programme_at": "2026-12-28T22:00:00-06:00",
+  "programme_count": 103,
+  "scrape_succeeded": true,
+  "source_status": "available",
+  "status": "current"
 }

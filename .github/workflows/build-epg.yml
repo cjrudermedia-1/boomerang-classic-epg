@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
     paths:
+      - live.m3u8
       - pages.py
       - broadcast.json
       - monitor.py
@@ -39,6 +40,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: main
+          fetch-depth: 2
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -65,8 +67,38 @@ jobs:
             git commit -m "Refresh verified Boomerang XMLTV"
             git push origin HEAD:main
           fi
-      - name: Notify Ledger of changed guide
-        if: steps.guide_publish.outputs.guide_changed == 'true'
+      - name: Install FFmpeg for playback checks
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
+        run: |
+          command -v ffmpeg >/dev/null || (timeout 90s sudo apt-get update -qq && timeout 90s sudo apt-get install -y ffmpeg) || echo "::warning::FFmpeg setup failed; guide already published"
+      - name: Discover live broadcast
+        id: stream_check
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
+        run: python monitor.py --stream-only
+      - name: Atomically commit verified data
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add epg.xml playlist.m3u live.m3u8 state.json
+          if [ -f stream-status.json ]; then git add stream-status.json; fi
+          # The independent recovery watch may have published the master
+          # just before this run. Ignore changes to heartbeat timestamps.
+          if ! git diff --cached --quiet -- live.m3u8 || {
+            [ "$GITHUB_EVENT_NAME" = push ] && git rev-parse --verify -q "$GITHUB_SHA^" >/dev/null &&
+            ! git diff --quiet "$GITHUB_SHA^" "$GITHUB_SHA" -- live.m3u8
+          }; then
+            echo "stream_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Refresh verified Boomerang stream and XMLTV"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Notify Ledger after verified stream or guide publication
+        if: steps.guide_publish.outputs.guide_changed == 'true' || steps.publish.outputs.stream_changed == 'true'
         env:
           LEDGER_DISPATCH_TOKEN: ${{ secrets.LEDGER_DISPATCH_TOKEN }}
         run: |
@@ -83,28 +115,6 @@ jobs:
             --data '{"ref":"main","inputs":{"trigger":"boomerang"}}' \
             https://api.github.com/repos/cjrudermedia-1/kibble-ledger/actions/workflows/sync.yml/dispatches; then
             echo "::warning::Ledger dispatch failed; normal Ledger timer remains active"
-          fi
-      - name: Install FFmpeg for playback checks
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
-        run: |
-          command -v ffmpeg >/dev/null || (timeout 90s sudo apt-get update -qq && timeout 90s sudo apt-get install -y ffmpeg) || echo "::warning::FFmpeg setup failed; guide already published"
-      - name: Discover live broadcast
-        id: stream_check
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.guide_only) || github.event.schedule == '3,13,23,33,43,53 * * * *'
-        run: python monitor.py --stream-only
-      - name: Atomically commit verified data
-        id: publish
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add epg.xml playlist.m3u live.m3u8 state.json
-          if [ -f stream-status.json ]; then git add stream-status.json; fi
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "Refresh verified Boomerang stream and XMLTV"
-            git push origin HEAD:main
-            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Prepare Pages mirror
         run: |

@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, unquote, parse_qs
@@ -55,6 +56,58 @@ def page_url(url):
     if p.hostname == "rumble.com" and re.fullmatch(r"/v[a-z0-9]+-[^/]+\.html", p.path):
         return "https://rumble.com" + p.path
     return None
+
+# Public user EID in the Jpuffle5 video grid. A display name alone is ambiguous.
+CREATOR_EID = "M-Ww6pS1FKk"
+
+
+def live_grid(html):
+    """Extract public live masters from the creator's server-rendered video list."""
+    soup = BeautifulSoup(html, "html.parser")
+    found = {}
+    for script in soup.select('rum-videos-grid script[type="application/json"]'):
+        try:
+            payload = json.loads(script.get_text())
+        except ValueError:
+            continue
+        if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+            continue
+        for row in payload["items"]:
+            if not isinstance(row, dict) or row.get("object_type") != "video":
+                continue
+            author = row.get("by")
+            if not isinstance(author, dict) or author.get("eid") != CREATOR_EID or (
+                author.get("type") != "user" or author.get("name") != "Jpuffle5"
+                or author.get("url") != PROFILE
+            ):
+                continue
+            if (row.get("visibility") != "public" or row.get("live") is not True
+                    or row.get("livestream_status") != 2 or row.get("live_placeholder") is not False
+                    or row.get("is_age_restricted") or row.get("is_premium")
+                    or not title_matches(str(row.get("title", "")))):
+                continue
+            page = row.get("url")
+            eid = row.get("eid")
+            if (not isinstance(page, str) or not page.startswith("https://rumble.com/v")
+                    or page_url(page) != page or not isinstance(eid, str)
+                    or not re.fullmatch(r"[A-Za-z0-9_-]{11}", eid)):
+                continue
+            # Accept only the actual HLS link supplied for this live item.
+            url = f"https://rumble.com/live-hls-dvr/{eid}/playlist.m3u8"
+            videos = row.get("videos")
+            if not isinstance(videos, list) or not any(
+                isinstance(v, dict) and v.get("type") == "hls" and v.get("url") == url for v in videos
+            ):
+                continue
+            try:
+                started = datetime.fromisoformat(row["live_streamed_on"])
+                if started.tzinfo is None or started > now() + timedelta(minutes=5):
+                    continue
+            except (KeyError, TypeError, ValueError):
+                continue
+            found[url] = (started, page, url)
+    return sorted(found.values(), reverse=True)
+
 
 def discover_pages(html):
     # RSS item links are text nodes, not HTML anchors.
@@ -139,8 +192,10 @@ def media_edge(body):
     return edge
 
 
-def validate_media(url):
+def live_sample(url):
     body = fetch(url)
+    if re.search(r"(?mi)^#EXT-X-PLAYLIST-TYPE:\s*VOD\s*$", body):
+        raise ValueError("Finite media playlist")
     if not body.lstrip().startswith("#EXTM3U") or "#EXT-X-ENDLIST" in body or "#EXTINF:" not in body:
         raise ValueError("Not an active media playlist")
     segments = [x.strip() for x in body.splitlines() if x.strip() and not x.startswith("#")]
@@ -149,11 +204,24 @@ def validate_media(url):
     edge = media_edge(body)
     if abs((now() - edge).total_seconds()) > 300:
         raise ValueError("Live edge timestamp is stale or invalid")
+    return edge, segments[-1]
+
+
+def validate_media(url):
+    edge, segment = live_sample(url)
     probe = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-rw_timeout", "12000000",
         "-live_start_index", "-2", "-i", url, "-map", "0:v:0", "-t", "3",
         "-progress", "pipe:1", "-f", "null", "-"], capture_output=True, text=True, timeout=35)
     if probe.returncode or not any(int(x) > 0 for x in re.findall(r"^frame=(\d+)", probe.stdout, re.M)):
         raise ValueError("FFmpeg could not decode live video")
+    # A dead broadcast can still have recent, decodable segments.
+    for delay in (0, 6):
+        if delay:
+            time.sleep(delay)
+        latest, tail = live_sample(url)
+        if latest > edge and tail != segment:
+            return
+    raise ValueError("Media did not advance after decoding")
 
 def page_master(page, embed, html):
     """Read the public watch page's own live fields. Never request tracking URLs."""
@@ -270,18 +338,37 @@ def discover(state):
                 errors.append(f"{page}: {exc}")
         return None
 
-    # A listing containing only invalid candidates must not stop discovery.
+    # The profile JSON includes the master even when there are no anchor tags.
+    # Only first-party listings can supply a direct master. RSS is a page hint.
+    examined = set()
     for listing in (PROFILE + "/livestreams", PROFILE, "https://openrss.org/rumble.com/user/Jpuffle5/livestreams"):
         try:
-            pages = discover_pages(fetch(listing))
+            html = fetch(listing)
+            grid = live_grid(html) if listing.startswith(PROFILE) else []
+            pages = discover_pages(html)
         except Exception as exc:
             errors.append(f"{listing}: {exc}")
             print("::warning::Listing unavailable:", exc)
             continue
+        for started, page, url in grid[:5]:
+            if url in examined:
+                continue
+            examined.add(url)
+            try:
+                master = playable_master(url)
+            except Exception as exc:
+                errors.append(f"{page}: {exc}")
+                continue
+            # A replacement must never inherit another video's player ID.
+            embed = state.get("embed") if page == state.get("page") else None
+            if not embed and page == SEED:
+                embed = SEED_EMBED
+            print("Verified live broadcast from Jpuffle5's public video grid:", page)
+            return master, {"page": page, "embed": embed, "rumble_hls": url}
         selected = try_pages(pages)
         if selected:
             return selected
-    selected = try_pages((SEED, state.get("page")))
+    selected = try_pages((state.get("page"), SEED))
     if selected:
         return selected
     raise RuntimeError("No validated Boomerang Classic broadcast: " + "; ".join(errors))

@@ -69,3 +69,26 @@ If discovery is unavailable, the monitor can refresh the last verified provider
 master to follow CDN changes. A failed decode cannot replace the saved master.
 Check `stream-status.json` for playback and discovery separately. A previous
 source can continue to play even if a replacement broadcast cannot be found.
+
+### Automatic broadcast changes
+
+Each full check reads the public video grid on Jpuffle5's livestreams page
+and profile. Newest live items are checked first. The account ID, profile,
+title, public visibility, live flags and exact provider-supplied HLS URL
+must agree. The check requires recent segments, decoded frames and an
+advancing video playlist. A replacement can have a different page, player
+ID and master URL. It does not need an edit to `broadcast.json`.
+
+The independent hourly Boomerang Health Watch runs the same checks from
+a second environment when GitHub schedules lag or cannot see the listing.
+A verified change keeps the public `live.m3u8` address and XMLTV ID.
+The watch commits only stream changes against the current branch head.
+A push changing `live.m3u8` also refreshes the Pages mirror. After publication,
+the optional Ledger dispatch can request an early sync. The existing Ledger
+timer checks the same address independently, including when the previous
+broadcast ended and was excluded. No dispatch token is required for this route.
+
+If the provider withholds the listing or no candidate passes validation,
+the last verified file stays in place. Playback can be unavailable until a
+new broadcast passes. The monitor cannot force the player to reload a stream
+that is already open.

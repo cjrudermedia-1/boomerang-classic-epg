@@ -216,6 +216,87 @@ class MonitorTests(unittest.TestCase):
         self.assertIn("Published EPG: stale", errors)
         self.assertIn("XMLTV: failed", summary)
 
+class RolloverTests(unittest.TestCase):
+    def row(self, number=2):
+        eid = f"Stream{number:05d}"
+        return {"object_type": "video", "title": "Boomerang Classic 24/7",
+                "url": f"https://rumble.com/vnext{number}-boomerang-classic-live.html",
+                "by": {"name": "Jpuffle5", "type": "user", "eid": monitor.CREATOR_EID,
+                       "url": monitor.PROFILE},
+                "eid": eid, "visibility": "public", "live": True, "live_placeholder": False,
+                "livestream_status": 2, "live_streamed_on": f"2026-01-0{number}T12:00:00Z",
+                "videos": [{"type":"hls", "url":f"https://rumble.com/live-hls-dvr/{eid}/playlist.m3u8"}]}
+
+    def grid(self, *items):
+        return ('<rum-videos-grid><script type="application/json">'
+                + json.dumps({"items":items}) + '</script></rum-videos-grid>')
+
+    def test_newest_verified_item_wins_and_preserves_guide(self):
+        from contextlib import chdir
+        old, new = self.row(1), self.row(2)
+        state = {"page":old["url"],"embed":"vprevious","rumble_hls":old["videos"][0]["url"],
+                 "guide_updated":"2026-01-01T00:00:00+00:00"}
+        with tempfile.TemporaryDirectory() as temp, chdir(temp), patch.dict(monitor.os.environ,
+                {"GITHUB_EVENT_NAME":"push","GITHUB_STEP_SUMMARY":"summary"}), \
+                patch.object(monitor,"fetch",return_value=self.grid(old,new)), \
+                patch.object(monitor,"playable_master",return_value="checked master") as check, \
+                patch.object(monitor,"resolve",side_effect=AssertionError("must not need embed metadata")), \
+                patch("builtins.print"):
+            monitor.STATE.write_text(json.dumps(state))
+            monitor.MASTER.write_text("old")
+            monitor.main(stream_only=True)
+            current=json.loads(monitor.STATE.read_text())
+            check.assert_called_once_with(new["videos"][0]["url"])
+            self.assertEqual(current["page"],new["url"])
+            self.assertIsNone(current["embed"])
+            self.assertEqual(current["guide_updated"],state["guide_updated"])
+            self.assertEqual(current["rumble_hls"],new["videos"][0]["url"])
+            self.assertEqual(monitor.MASTER.read_text(),"checked master")
+            self.assertEqual(json.loads(Path("stream-status.json").read_text())["playback_status"],"validated")
+            self.assertEqual(Path("monitor-errors.txt").read_text(),"")
+
+    def test_failed_replacement_retains_working_feed(self):
+        new, old = self.row(), self.row(1)
+        with patch.object(monitor,"fetch",return_value=self.grid(new,old)), \
+                patch.object(monitor,"playable_master",side_effect=[ValueError("frozen"),"working"]), \
+                patch("builtins.print"):
+            master, chosen = monitor.discover({"page":old["url"],"embed":"vprevious"})
+            self.assertEqual((master,chosen["page"],chosen["embed"]),("working",old["url"],"vprevious"))
+
+    def test_grid_rejects_invalid_items(self):
+        good=self.row()
+        for changes in ({"by":dict(good["by"],eid="impostor")},{"by":dict(good["by"],url="https://example.org")},
+                        {"title":"Boomerang Classic highlights"},{"live":False},{"livestream_status":1},
+                        {"visibility":"private"},{"live_placeholder":True},{"is_age_restricted":True},
+                        {"eid":"NotTheSame1"},{"url":"https://example.org/v1-video.html"},
+                        {"live_streamed_on":"not a date"},{"videos":[{"url":"https://example.org/bad","type":"hls"}]}):
+            with self.subTest(changes=changes):
+                self.assertFalse(monitor.live_grid(self.grid(dict(good,**changes))))
+        self.assertEqual(len(monitor.live_grid(self.grid(None,{},good,good))),1)
+
+    def test_rss_cannot_supply_direct_master(self):
+        with patch.object(monitor,"fetch",side_effect=[ValueError(),ValueError(),self.grid(self.row())]), \
+                patch.object(monitor,"resolve",side_effect=ValueError()), \
+                patch.object(monitor,"playable_master") as check, patch("builtins.print"):
+            with self.assertRaises(RuntimeError):
+                monitor.discover({})
+            check.assert_not_called()
+
+    def test_recent_but_stalled_media_rejected(self):
+        sample=(monitor.now(),"same.ts")
+        with patch.object(monitor,"live_sample",return_value=sample), patch.object(monitor.time,"sleep"), \
+                patch.object(monitor.subprocess,"run") as probe:
+            probe.return_value.returncode=0
+            probe.return_value.stdout="frame=42"
+            with self.assertRaisesRegex(ValueError,"did not advance"):
+                monitor.validate_media("https://rumble.com/master.m3u8")
+
+    def test_recent_finite_media_rejected(self):
+        with patch.object(monitor,"fetch",return_value="#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:4,\na.ts"):
+            with self.assertRaisesRegex(ValueError,"Finite"):
+                monitor.validate_media("https://rumble.com/master.m3u8")
+
+
 class ScheduleTests(unittest.TestCase):
     at = datetime(2026, 12, 15, 20, 15, tzinfo=timezone.utc)
 

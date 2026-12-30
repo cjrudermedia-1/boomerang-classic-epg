@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-30T05:38:25.982629+00:00",
+  "checked_at": "2026-12-30T07:38:12.399268+00:00",
   "discovery_status": "degraded (replacement discovery unverified)",
-  "last_verified_at": "2026-12-30T05:38:25.982629+00:00",
+  "last_verified_at": "2026-12-30T07:38:12.399268+00:00",
   "playback_status": "validated (last known source)"
 }

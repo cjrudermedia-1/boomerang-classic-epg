@@ -123,6 +123,53 @@ class MonitorTests(unittest.TestCase):
             self.assertEqual(monitor.discover({})[0], "ok")
             resolve.assert_called_with(monitor.SEED, monitor.SEED_EMBED)
 
+    def public_page(self):
+        return f"""<link rel="canonical" href="{monitor.SEED}">
+        <a rel="author" href="/user/Jpuffle5?src=watch">Jpuffle5</a>
+        <script type="application/ld+json">[{{"@type":"VideoObject",
+        "url":"{monitor.SEED}","name":"Boomerang Classic 24/7",
+        "embedUrl":"https://rumble.com/embed/{monitor.SEED_EMBED}/"}}]</script>
+        <img src="https://a.ads.rmbl.ws/t?cveid=AbCdEf01234&amp;content_live=1&amp;content_artist=Jpuffle5&amp;content_title=Boomerang%20Classic">"""
+
+    def test_watch_page_with_unavailable_player_metadata(self):
+        with patch.object(monitor, "fetch", side_effect=[self.public_page(), monitor.requests.HTTPError("403")]), \
+                patch.object(monitor, "playable_master", return_value="validated") as check:
+            master, state = monitor.resolve(monitor.SEED)
+            check.assert_called_once_with("https://rumble.com/live-hls-dvr/AbCdEf01234/playlist.m3u8")
+            self.assertEqual(master, "validated")
+            self.assertEqual(state["embed"], monitor.SEED_EMBED)
+
+    def test_no_ambiguous_or_unrelated_broadcasts(self):
+        page = self.public_page()
+        for old, new in [("/user/Jpuffle5", "/user/Other"), ("content_live=1", "content_live=0"),
+                         ("content_artist=Jpuffle5", "content_artist=Other"), ("AbCdEf01234", "../bad"),
+                         (monitor.SEED, "https://rumble.com/vno.html"), ("Classic 24/7", "Other"),
+                         (monitor.SEED_EMBED, "vbad"), ("a.ads.rmbl.ws", "example.org")]:
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                monitor.page_master(monitor.SEED, monitor.SEED_EMBED, page.replace(old, new))
+        with self.assertRaises(ValueError):
+            monitor.page_master(monitor.SEED, monitor.SEED_EMBED, page + page.replace("AbCdEf01234", "AbCdEf01235"))
+
+    def test_player_offline_overrides_watch_page(self):
+        offline = {"title":"Boomerang Classic", "author":{"name":"Jpuffle5"}, "live":0}
+        with patch.object(monitor, "fetch", side_effect=[self.public_page(), json.dumps(offline)]), \
+                self.assertRaisesRegex(ValueError, "not live"):
+            monitor.resolve(monitor.SEED)
+
+    def test_saved_master_rotation_requires_decode(self):
+        state = {"rumble_hls":"https://rumble.com/live-hls-dvr/AbCdEf01234/playlist.m3u8"}
+        new = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000\nhttps://cdn.rumble.cloud/current.m3u8\n"
+        with tempfile.TemporaryDirectory() as folder, patch.object(monitor, "MASTER", Path(folder)/"live.m3u8"), \
+                patch.object(monitor, "fetch", return_value=new), patch.object(monitor, "validate_media") as check:
+            monitor.MASTER.write_text("prior")
+            check.side_effect = ValueError("no frames")
+            with self.assertRaisesRegex(ValueError, "no frames"):
+                monitor.recheck_saved(state)
+            self.assertEqual(monitor.MASTER.read_text(), "prior")
+            check.side_effect = None
+            monitor.recheck_saved(state)
+            self.assertEqual(monitor.MASTER.read_text(), new)
+
     def run_blocked_discovery(self, playback_error=None, guide_error=None):
         at = datetime(2026, 12, 5, 21, 55, tzinfo=timezone.utc)
         master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nhttps://rumble.com/child.m3u8\n"
@@ -348,13 +395,15 @@ class RetryTests(unittest.TestCase):
             fields, _ = monitor.record_failure({}, self.at, self.errors, True)
             original = json.dumps(dict(fields, playback_status="failed"))
             status.write_text(original)
-            monitor.main(stream_only=True)
+            with patch("builtins.print"):
+                monitor.main(stream_only=True)
             discover.assert_not_called()
             self.assertEqual(status.read_text(), original)
             self.assertIn("still failed", Path("summary.md").read_text())
             discover.return_value = ("verified", {"page": monitor.SEED})
             with patch.dict(monitor.os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch"}):
-                monitor.main(stream_only=True)
+                with patch("builtins.print"):
+                    monitor.main(stream_only=True)
             recovered = json.loads(status.read_text())
             self.assertEqual(recovered["playback_status"], "validated")
             self.assertNotIn("next_retry_at", recovered)

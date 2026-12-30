@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from urllib.parse import urljoin, urlparse, unquote
+from urllib.parse import urljoin, urlparse, unquote, parse_qs
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -155,21 +155,41 @@ def validate_media(url):
     if probe.returncode or not any(int(x) > 0 for x in re.findall(r"^frame=(\d+)", probe.stdout, re.M)):
         raise ValueError("FFmpeg could not decode live video")
 
-def resolve(page, known_embed=None):
-    try:
-        embed = embed_id(fetch(page))
-    except Exception:
-        if not known_embed:
-            raise
-        print("::warning::Video page unavailable; checking saved public embed metadata")
-        embed = known_embed
-    data = json.loads(fetch("https://rumble.com/embedJS/u3/?request=video&ver=2&v=" + embed))
-    if not title_matches(data.get("title", "")) or data.get("author", {}).get("name", "").casefold() != "jpuffle5":
-        raise ValueError("Wrong broadcaster or title")
-    hls = data.get("u", {}).get("hls", {})
-    if data.get("live") != 2 or hls.get("meta", {}).get("live") is not True:
-        raise ValueError("Broadcast is not live")
-    url = hls.get("url", "")
+def page_master(page, embed, html):
+    """Read the public watch page's own live fields. Never request tracking URLs."""
+    soup = BeautifulSoup(html, "html.parser")
+    canonical = soup.select_one('link[rel="canonical"][href]')
+    author = soup.select_one('a[rel="author"][href]')
+    if not canonical or canonical["href"] != page or not author or (
+        urljoin(PROFILE, author["href"]).split("?")[0].rstrip("/").casefold() != PROFILE.casefold()
+    ):
+        raise ValueError("Unconfirmed Rumble page or broadcaster")
+    videos = []
+    for tag in soup.select('script[type="application/ld+json"]'):
+        try:
+            data = json.loads(tag.get_text())
+        except ValueError:
+            continue
+        videos.extend(data if isinstance(data, list) else [data])
+    if not any(isinstance(v, dict) and v.get("@type") == "VideoObject"
+               and v.get("url") == page and title_matches(v.get("name", ""))
+               and v.get("embedUrl") == f"https://rumble.com/embed/{embed}/" for v in videos):
+        raise ValueError("Rumble video identity mismatch")
+    ids = set()
+    for tag in soup.select("img[src]"):
+        src = urlparse(tag["src"])
+        if (src.scheme, src.netloc, src.path) != ("https", "a.ads.rmbl.ws", "/t"):
+            continue
+        fields = parse_qs(src.query)
+        if (fields.get("content_artist") == ["Jpuffle5"] and fields.get("content_live") == ["1"]
+                and len(fields.get("content_title", [])) == 1 and title_matches(fields["content_title"][0])):
+            ids.update(fields.get("cveid", []))
+    if len(ids) != 1 or not re.fullmatch(r"[A-Za-z0-9_-]{11}", next(iter(ids))):
+        raise ValueError("No unique live Rumble broadcast ID")
+    return "https://rumble.com/live-hls-dvr/" + ids.pop() + "/playlist.m3u8"
+
+
+def playable_master(url):
     if not safe_url(url):
         raise ValueError("Invalid HLS address")
     master, variants = canonical_master(url, fetch(url))
@@ -177,10 +197,60 @@ def resolve(page, known_embed=None):
     for variant in reversed(variants):
         try:
             validate_media(variant)
-            return master, {"page": page, "embed": embed, "rumble_hls": url}
+            return master
         except Exception as exc:
             errors.append(str(exc))
     raise ValueError("No playable live variant: " + "; ".join(errors))
+
+
+def resolve(page, known_embed=None):
+    html = None
+    try:
+        html = fetch(page)
+        embed = embed_id(html)
+    except Exception:
+        if not known_embed:
+            raise
+        print("::warning::Video page unavailable; checking saved public embed metadata")
+        embed = known_embed
+    try:
+        raw = fetch("https://rumble.com/embedJS/u3/?request=video&ver=2&v=" + embed)
+    except requests.RequestException:
+        if not html:
+            raise
+        url = page_master(page, embed, html)
+        print("Using verified live metadata from the public watch page.")
+    else:
+        data = json.loads(raw)
+        if not title_matches(data.get("title", "")) or data.get("author", {}).get("name", "").casefold() != "jpuffle5":
+            raise ValueError("Wrong broadcaster or title")
+        hls = data.get("u", {}).get("hls", {})
+        if data.get("live") != 2 or hls.get("meta", {}).get("live") is not True:
+            raise ValueError("Broadcast is not live")
+        url = hls.get("url", "")
+    return playable_master(url), {"page": page, "embed": embed, "rumble_hls": url}
+
+
+def recheck_saved(state):
+    """Refresh rotating CDN paths only for the previously verified Rumble master."""
+    url = state["rumble_hls"]
+    if re.fullmatch(r"https://rumble\.com/live-hls-dvr/[A-Za-z0-9_-]{11}/playlist\.m3u8", url):
+        try:
+            refreshed = playable_master(url)
+        except requests.RequestException:
+            print("Saved provider master unavailable. Checking previously verified variants.")
+        else:
+            write_if_changed(MASTER, refreshed.encode())
+            return
+    _, variants = canonical_master(url, MASTER.read_text())
+    for variant in reversed(variants):
+        try:
+            validate_media(variant)
+            return
+        except Exception:
+            continue
+    raise ValueError("Last known HLS variants failed validation")
+
 
 def discover(state):
     seen, errors = set(), []
@@ -440,19 +510,11 @@ def main(guide_only=False, stream_only=False):
         discovery_error = "Stream discovery: " + str(exc)
         # Separately verify the last known master, even if Rumble blocks page metadata.
         try:
-            _, variants = canonical_master(state["rumble_hls"], MASTER.read_text())
-            for variant in reversed(variants):
-                try:
-                    validate_media(variant)
-                    playback_health = "validated (last known source)"
-                    discovery_health = "degraded (replacement discovery unverified)"
-                    warnings.append(discovery_error)
-                    print("Last known HLS still decodes; discovery remains degraded.")
-                    break
-                except Exception:
-                    continue
-            else:
-                raise ValueError("Last known HLS variants failed validation")
+            recheck_saved(state)
+            playback_health = "validated (last known source)"
+            discovery_health = "degraded (replacement discovery unverified)"
+            warnings.append(discovery_error)
+            print("Last known HLS still decodes; discovery remains degraded.")
         except Exception as fallback_exc:
             playback_health = "failed"
             problems.append(discovery_error)

@@ -1,11 +1,6 @@
 {
-  "checked_at": "2026-12-30T00:52:50.054645+00:00",
-  "consecutive_failures": 2,
-  "discovery_status": "failed",
-  "failure_kind": "provider_403",
-  "incident_started_at": "2026-12-30T00:12:58.202723+00:00",
-  "last_alert_at": "2026-12-30T00:12:58.202723+00:00",
-  "last_verified_at": null,
-  "next_retry_at": "2026-12-30T01:12:50.054645+00:00",
-  "playback_status": "failed"
+  "checked_at": "2026-12-30T04:22:16.167643+00:00",
+  "discovery_status": "validated",
+  "last_verified_at": "2026-12-30T04:22:16.167643+00:00",
+  "playback_status": "validated"
 }

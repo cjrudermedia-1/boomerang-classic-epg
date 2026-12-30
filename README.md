@@ -55,3 +55,17 @@ public player ID from Rumble's Embed dialog in `broadcast.json` are a fallback
 for one broadcast, never a playback verdict. A replacement still needs matching
 broadcaster, title, live flags, recent media and a successful video decode.
 Code and hint pushes run the full check after the independent guide update.
+
+### Public watch page recovery
+
+If the player metadata request fails, the monitor can identify a live broadcast
+from Rumble's public watch page. It requires a matching canonical page, author,
+structured video title and embed ID, plus a unique live broadcast ID from the
+page. It reads those fields locally without requesting tracking URLs. An
+explicit offline response from the player rejects the candidate. The monitor
+still checks the provider master, recent segment timestamps and FFmpeg playback.
+
+If discovery is unavailable, the monitor can refresh the last verified provider
+master to follow CDN changes. A failed decode cannot replace the saved master.
+Check `stream-status.json` for playback and discovery separately. A previous
+source can continue to play even if a replacement broadcast cannot be found.

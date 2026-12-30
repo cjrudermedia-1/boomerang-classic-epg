@@ -356,6 +356,44 @@ def refresh_guide(state, problems, force=False):
         problems.append("Published EPG: " + str(exc))
     return guide_health, outcome
 
+def within_window(value, at, duration):
+    try:
+        return timedelta(0) <= at - datetime.fromisoformat(value) < duration
+    except (TypeError, ValueError):
+        return False
+
+
+def stream_due(previous, at):
+    if previous.get("playback_status") != "failed":
+        return True
+    try:
+        return not (at < datetime.fromisoformat(previous["next_retry_at"]) <= at + timedelta(hours=1))
+    except (KeyError, TypeError, ValueError):
+        return True
+
+
+def record_failure(previous, at, errors, scheduled):
+    # Only group repeated provider refusals, never a new failure or a manual check.
+    kind = "source_error"
+    if (len(errors) == 2 and errors[0].startswith("Stream discovery: No validated")
+            and all("403 Client Error" in item for item in errors[0].split("; "))
+            and errors[1] == "Last known HLS: Last known HLS variants failed validation"):
+        kind = "provider_403"
+    continuing = previous.get("playback_status") == "failed" and previous.get("failure_kind") == kind
+    count = previous.get("consecutive_failures", 0) if continuing else 0
+    count = count + 1 if isinstance(count, int) and count >= 0 else 1
+    delay = min(60, 10 * 2 ** min(count - 1, 3))
+    repeat = (scheduled and continuing and kind == "provider_403" and
+              within_window(previous.get("last_alert_at"), at, timedelta(days=1)))
+    return {
+        "failure_kind": kind,
+        "consecutive_failures": count,
+        "incident_started_at": (previous.get("incident_started_at") if continuing else None) or at.isoformat(),
+        "last_alert_at": previous["last_alert_at"] if repeat else at.isoformat(),
+        "next_retry_at": (at + timedelta(minutes=delay)).isoformat(),
+    }, repeat
+
+
 def main(guide_only=False, stream_only=False):
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     problems = []
@@ -376,6 +414,20 @@ def main(guide_only=False, stream_only=False):
         for problem in problems:
             print("::error::" + problem)
         Path("guide-errors.txt").write_text("\n".join(problems))
+        return
+    status_path = STATE.with_name("stream-status.json")
+    try:
+        previous_status = json.loads(status_path.read_text())
+    except (OSError, ValueError):
+        previous_status = {}
+    scheduled = stream_only and os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+    if scheduled and not stream_due(previous_status, now()):
+        note = "Playback still failed. Next check due at " + previous_status["next_retry_at"]
+        print("::warning::" + note)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                summary.write("### Boomerang playback unavailable\n\n" + note + "\n")
+        Path("monitor-errors.txt").write_text("")
         return
     try:
         master, selected = discover(state)
@@ -408,18 +460,23 @@ def main(guide_only=False, stream_only=False):
     if not stream_only:
         guide_health, _ = refresh_guide(state, problems)
     write_if_changed(STATE, (json.dumps(state, indent=2, sort_keys=True) + "\n").encode())
-    status_path = STATE.with_name("stream-status.json")
-    try:
-        previous_status = json.loads(status_path.read_text())
-    except (OSError, ValueError):
-        previous_status = {}
-    checked = now().isoformat()
+    at = now()
+    checked = at.isoformat()
     stream_status = {
         "checked_at": checked,
         "discovery_status": discovery_health,
         "playback_status": playback_health,
         "last_verified_at": checked if playback_health.startswith("validated") else previous_status.get("last_verified_at"),
     }
+    if playback_health == "failed":
+        fields, repeat = record_failure(previous_status, at, problems, scheduled)
+        stream_status.update(fields)
+        if repeat:
+            warnings.extend(problems)
+            problems.clear()
+        warnings.append("Playback unavailable. Next check due at " + fields["next_retry_at"])
+    elif previous_status.get("playback_status") == "failed":
+        print("::notice::Boomerang playback recovered and passed validation.")
     write_if_changed(status_path, (json.dumps(stream_status, indent=2, sort_keys=True) + "\n").encode())
     health = (
         f"Discovery: {discovery_health}\n"
@@ -432,7 +489,7 @@ def main(guide_only=False, stream_only=False):
             summary.write("## Independent Boomerang health checks\n\n")
             summary.write("\n".join("- " + line for line in health.splitlines()) + "\n")
             if warnings:
-                summary.write("\n### Degraded discovery (action may be needed)\n")
+                summary.write("\n### Degraded discovery or playback (action may be needed)\n")
                 for warning in warnings:
                     summary.write("- " + warning.replace("\n", " ") + "\n")
     for warning in warnings:
@@ -441,7 +498,7 @@ def main(guide_only=False, stream_only=False):
         print("::error::" + problem)
     Path("monitor-errors.txt").write_text("\n".join(problems))
     # Workflow still publishes any independently validated changes, then fails
-    # visibly on actual playback/guide failures. Discovery-only degradation is
+    # visibly on guide failures and new playback incidents. Discovery-only degradation is
     # a warning when the last verified stream still decodes recent video.
     # No unverified replacements are published.
 

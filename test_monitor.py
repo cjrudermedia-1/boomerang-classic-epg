@@ -311,5 +311,55 @@ class ScheduleTests(unittest.TestCase):
                 self.assertTrue(errors)
                 self.assertEqual(status["source_status"], "failed")
 
+class RetryTests(unittest.TestCase):
+    at = datetime(2026, 12, 29, tzinfo=timezone.utc)
+    errors = ["Stream discovery: No validated broadcast: 403 Client Error; page: 403 Client Error",
+              "Last known HLS: Last known HLS variants failed validation"]
+
+    def test_delays_and_alerts(self):
+        previous = {}
+        at = self.at
+        for n, minutes in enumerate([10, 20, 40, 60, 60]):
+            fields, repeat = monitor.record_failure(previous, at, self.errors, True)
+            self.assertEqual(repeat, n > 0)
+            previous = dict(fields, playback_status="failed")
+            self.assertFalse(monitor.stream_due(previous, at))
+            at += monitor.timedelta(minutes=minutes)
+            self.assertEqual(at.isoformat(), fields["next_retry_at"])
+            self.assertTrue(monitor.stream_due(previous, at))
+        self.assertFalse(monitor.record_failure(previous, self.at + monitor.timedelta(days=1), self.errors, True)[1])
+        self.assertFalse(monitor.record_failure(previous, at, self.errors, False)[1])
+        self.assertFalse(monitor.record_failure(previous, at, ["Guide failed"], True)[1])
+        self.assertFalse(monitor.record_failure(previous, at, [self.errors[0]+"; timeout",self.errors[1]], True)[1])
+
+    def test_no_stale_backoff(self):
+        for value in ("bad", None, (self.at + monitor.timedelta(days=3)).isoformat()):
+            self.assertTrue(monitor.stream_due(dict(playback_status="failed", next_retry_at=value), self.at))
+        healthy = dict(playback_status="validated", next_retry_at=(self.at + monitor.timedelta(minutes=10)).isoformat())
+        self.assertTrue(monitor.stream_due(healthy, self.at))
+        self.assertFalse(monitor.record_failure(healthy, self.at, self.errors, True)[1])
+
+    def test_deferred_run_keeps_failed_health_and_recovery_clears_it(self):
+        from contextlib import chdir
+        with tempfile.TemporaryDirectory() as directory, chdir(directory), patch.dict(monitor.os.environ, {
+                "GITHUB_EVENT_NAME": "schedule", "GITHUB_STEP_SUMMARY": "summary.md"
+        }), patch.object(monitor, "now", return_value=self.at), patch.object(monitor, "discover") as discover:
+            status = Path("stream-status.json")
+            fields, _ = monitor.record_failure({}, self.at, self.errors, True)
+            original = json.dumps(dict(fields, playback_status="failed"))
+            status.write_text(original)
+            monitor.main(stream_only=True)
+            discover.assert_not_called()
+            self.assertEqual(status.read_text(), original)
+            self.assertIn("still failed", Path("summary.md").read_text())
+            discover.return_value = ("verified", {"page": monitor.SEED})
+            with patch.dict(monitor.os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch"}):
+                monitor.main(stream_only=True)
+            recovered = json.loads(status.read_text())
+            self.assertEqual(recovered["playback_status"], "validated")
+            self.assertNotIn("next_retry_at", recovered)
+            self.assertEqual(recovered["last_verified_at"], self.at.isoformat())
+
+
 if __name__ == "__main__":
     unittest.main()

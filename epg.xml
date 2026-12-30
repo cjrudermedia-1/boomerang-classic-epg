@@ -197,12 +197,18 @@
   </programme>
   <programme start="20261230010000 -0600" stop="20261230013000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Ed, Edd n Eddy</title>
+    <sub-title lang="en">Pop Goes the Ed / Over Your Ed</sub-title>
+    <desc lang="en">Pop Goes the Ed / Over Your Ed</desc>
   </programme>
   <programme start="20261230013000 -0600" stop="20261230020000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Atom Ant</title>
+    <sub-title lang="en">Go West, Young Ant / Oliver Twisted /  Rabbit Rumble</sub-title>
+    <desc lang="en">Go West, Young Ant / Oliver Twisted /  Rabbit Rumble</desc>
   </programme>
   <programme start="20261230020000 -0600" stop="20261230023000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Secret Squirrel</title>
+    <sub-title lang="en">Catty Cornered / Clowning Around / Good Little Scout</sub-title>
+    <desc lang="en">Catty Cornered / Clowning Around / Good Little Scout</desc>
   </programme>
   <programme start="20261230023000 -0600" stop="20261230030000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Pixie &amp; Dixie</title>

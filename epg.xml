@@ -376,39 +376,63 @@
   </programme>
   <programme start="20261231230000 -0600" stop="20261231233000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Hi Hi Puffy AmiYumi</title>
+    <sub-title lang="en">Dis-Harmony / Collect All 5 / Ninjcompoop</sub-title>
+    <desc lang="en">Dis-Harmony / Collect All 5 / Ninjcompoop</desc>
   </programme>
   <programme start="20261231233000 -0600" stop="20270101000000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Totally Spies!</title>
+    <sub-title lang="en">A Thing for Musicians</sub-title>
+    <desc lang="en">A Thing for Musicians</desc>
   </programme>
   <programme start="20270101000000 -0600" stop="20270101003000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Atomic Betty</title>
+    <sub-title lang="en">Atomic Roger / Toxic Talent</sub-title>
+    <desc lang="en">Atomic Roger / Toxic Talent</desc>
   </programme>
   <programme start="20270101003000 -0600" stop="20270101010000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Xiaolin Showdown</title>
+    <sub-title lang="en">The Journey of a Thousand Miles</sub-title>
+    <desc lang="en">The Journey of a Thousand Miles</desc>
   </programme>
   <programme start="20270101010000 -0600" stop="20270101013000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Static Shock</title>
+    <sub-title lang="en">Shock to the System</sub-title>
+    <desc lang="en">Shock to the System</desc>
   </programme>
   <programme start="20270101013000 -0600" stop="20270101020000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Redakai</title>
+    <sub-title lang="en">The Fist of the Colossus</sub-title>
+    <desc lang="en">The Fist of the Colossus</desc>
   </programme>
   <programme start="20270101020000 -0600" stop="20270101023000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Hero: 108</title>
+    <sub-title lang="en">Rabbit Castle / Elephant Castle</sub-title>
+    <desc lang="en">Rabbit Castle / Elephant Castle</desc>
   </programme>
   <programme start="20270101023000 -0600" stop="20270101030000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Secret Saturdays</title>
+    <sub-title lang="en">The Kur Stone (Part 1)</sub-title>
+    <desc lang="en">The Kur Stone (Part 1)</desc>
   </programme>
   <programme start="20270101030000 -0600" stop="20270101033000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Generator Rex</title>
+    <sub-title lang="en">The Day That Everything Changed</sub-title>
+    <desc lang="en">The Day That Everything Changed</desc>
   </programme>
   <programme start="20270101033000 -0600" stop="20270101040000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Kwicky Koala Show</title>
+    <sub-title lang="en">Robinson Caruso ∕ The Claws Conspiracy ∕ Dirty's Debut</sub-title>
+    <desc lang="en">Robinson Caruso ∕ The Claws Conspiracy ∕ Dirty's Debut</desc>
   </programme>
   <programme start="20270101040000 -0600" stop="20270101043000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Great Grape Ape</title>
+    <sub-title lang="en">The Grape Race ∕ The Big Parade</sub-title>
+    <desc lang="en">The Grape Race ∕ The Big Parade</desc>
   </programme>
   <programme start="20270101043000 -0600" stop="20270101050000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The New Fred and Barney Show</title>
+    <sub-title lang="en">Roughin' It</sub-title>
+    <desc lang="en">Roughin' It</desc>
   </programme>
   <programme start="20270101050000 -0600" stop="20270101053000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Flintstone Frolics</title>
@@ -466,15 +490,23 @@
   </programme>
   <programme start="20270101140000 -0600" stop="20270101143000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Atomic Betty</title>
+    <sub-title lang="en">Atomic Roger / Toxic Talent</sub-title>
+    <desc lang="en">Atomic Roger / Toxic Talent</desc>
   </programme>
   <programme start="20270101143000 -0600" stop="20270101150000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Totally Spies!</title>
+    <sub-title lang="en">A Thing for Musicians</sub-title>
+    <desc lang="en">A Thing for Musicians</desc>
   </programme>
   <programme start="20270101150000 -0600" stop="20270101153000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Powerpuff Girls Z</title>
+    <sub-title lang="en">It's All Because of Him</sub-title>
+    <desc lang="en">It's All Because of Him</desc>
   </programme>
   <programme start="20270101153000 -0600" stop="20270101160000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Hi Hi Puffy AmiYumi</title>
+    <sub-title lang="en">Dis-Harmony / Collect All 5 / Ninjcompoop</sub-title>
+    <desc lang="en">Dis-Harmony / Collect All 5 / Ninjcompoop</desc>
   </programme>
   <programme start="20270101160000 -0600" stop="20270101173000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">My Little Pony: Equestria Girls (2013)</title>

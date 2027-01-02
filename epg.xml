@@ -169,42 +169,22 @@
     <sub-title lang="en">My Little Pony: Equestria Girls (2013)</sub-title>
     <desc lang="en">My Little Pony: Equestria Girls (2013)</desc>
   </programme>
-  <programme start="20270101173000 -0600" stop="20270101190000 -0600" channel="boomerang-classic-jpuffle5">
+  <programme start="20270101173000 -0600" stop="20270101193000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Happy Feet (2006)</title>
     <sub-title lang="en">Happy Feet (2006)</sub-title>
     <desc lang="en">Happy Feet (2006)</desc>
   </programme>
-  <programme start="20270101190000 -0600" stop="20270101193000 -0600" channel="boomerang-classic-jpuffle5">
+  <programme start="20270101193000 -0600" stop="20270101213000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">The Polar Express (2004)</title>
+    <sub-title lang="en">The Polar Express (2004)</sub-title>
+    <desc lang="en">The Polar Express (2004)</desc>
+  </programme>
+  <programme start="20270101213000 -0600" stop="20270101233000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Happy Feet (2006)</title>
     <sub-title lang="en">Happy Feet (2006)</sub-title>
     <desc lang="en">Happy Feet (2006)</desc>
   </programme>
-  <programme start="20270101193000 -0600" stop="20270101210000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Polar Express (2004)</title>
-    <sub-title lang="en">The Polar Express (2004)</sub-title>
-    <desc lang="en">The Polar Express (2004)</desc>
-  </programme>
-  <programme start="20270101210000 -0600" stop="20270101213000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Polar Express (2004)</title>
-    <sub-title lang="en">The Polar Express (2004)</sub-title>
-    <desc lang="en">The Polar Express (2004)</desc>
-  </programme>
-  <programme start="20270101213000 -0600" stop="20270101220000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Happy Feet (2006) (continues until 12:30am)</title>
-    <sub-title lang="en">Happy Feet (2006) (continues until 12:30am)</sub-title>
-    <desc lang="en">Happy Feet (2006) (continues until 12:30am)</desc>
-  </programme>
-  <programme start="20270101230000 -0600" stop="20270101233000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Happy Feet (2006) (continued from 10:30pm)</title>
-    <sub-title lang="en">Happy Feet (2006) (continued from 10:30pm)</sub-title>
-    <desc lang="en">Happy Feet (2006) (continued from 10:30pm)</desc>
-  </programme>
-  <programme start="20270101233000 -0600" stop="20270102010000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Polar Express (2004)</title>
-    <sub-title lang="en">The Polar Express (2004)</sub-title>
-    <desc lang="en">The Polar Express (2004)</desc>
-  </programme>
-  <programme start="20270102010000 -0600" stop="20270102013000 -0600" channel="boomerang-classic-jpuffle5">
+  <programme start="20270101233000 -0600" stop="20270102013000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Polar Express (2004)</title>
     <sub-title lang="en">The Polar Express (2004)</sub-title>
     <desc lang="en">The Polar Express (2004)</desc>
@@ -349,22 +329,12 @@
     <sub-title lang="en">My Little Pony: Equestria Girls (2013)</sub-title>
     <desc lang="en">My Little Pony: Equestria Girls (2013)</desc>
   </programme>
-  <programme start="20270102163000 -0600" stop="20270102180000 -0600" channel="boomerang-classic-jpuffle5">
+  <programme start="20270102163000 -0600" stop="20270102190000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Ghostbusters: Afterlife (2021)</title>
     <sub-title lang="en">Ghostbusters: Afterlife (2021)</sub-title>
     <desc lang="en">Ghostbusters: Afterlife (2021)</desc>
   </programme>
-  <programme start="20270102180000 -0600" stop="20270102190000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Ghostbusters: Afterlife (2021)</title>
-    <sub-title lang="en">Ghostbusters: Afterlife (2021)</sub-title>
-    <desc lang="en">Ghostbusters: Afterlife (2021)</desc>
-  </programme>
-  <programme start="20270102190000 -0600" stop="20270102203000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Spider-Man: Across the Spider-Verse (2023)</title>
-    <sub-title lang="en">Spider-Man: Across the Spider-Verse (2023)</sub-title>
-    <desc lang="en">Spider-Man: Across the Spider-Verse (2023)</desc>
-  </programme>
-  <programme start="20270102203000 -0600" stop="20270102220000 -0600" channel="boomerang-classic-jpuffle5">
+  <programme start="20270102190000 -0600" stop="20270102220000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Spider-Man: Across the Spider-Verse (2023)</title>
     <sub-title lang="en">Spider-Man: Across the Spider-Verse (2023)</sub-title>
     <desc lang="en">Spider-Man: Across the Spider-Verse (2023)</desc>
@@ -379,7 +349,13 @@
     <sub-title lang="en">The Reason I Can't Lose</sub-title>
     <desc lang="en">The Reason I Can't Lose</desc>
   </programme>
-  <programme start="20270102230000 -0600" stop="20270103003000 -0600" channel="boomerang-classic-jpuffle5">
+  <programme start="20270102230000 -0600" stop="20270102233000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+  </programme>
+  <programme start="20270102233000 -0600" stop="20270103000000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+  </programme>
+  <programme start="20270103000000 -0600" stop="20270103003000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Boruto: Naruto Next Generations</title>
   </programme>
   <programme start="20270103003000 -0600" stop="20270103010000 -0600" channel="boomerang-classic-jpuffle5">
@@ -474,27 +450,20 @@
     <sub-title lang="en">Charlotte's Web 2: Wilbur's Great Adventure (2003)</sub-title>
     <desc lang="en">Charlotte's Web 2: Wilbur's Great Adventure (2003)</desc>
   </programme>
-  <programme start="20270103163000 -0600" stop="20270103180000 -0600" channel="boomerang-classic-jpuffle5">
+  <programme start="20270103163000 -0600" stop="20270103190000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Spider-Man (2002)</title>
     <sub-title lang="en">Spider-Man (2002)</sub-title>
     <desc lang="en">Spider-Man (2002)</desc>
   </programme>
-  <programme start="20270103180000 -0600" stop="20270103190000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">Spider-Man (2002)</title>
-    <sub-title lang="en">Spider-Man (2002)</sub-title>
-    <desc lang="en">Spider-Man (2002)</desc>
-  </programme>
-  <programme start="20270103190000 -0600" stop="20270103203000 -0600" channel="boomerang-classic-jpuffle5">
-    <title lang="en">The Amazing Spider-Man (2012)</title>
-    <sub-title lang="en">The Amazing Spider-Man (2012)</sub-title>
-    <desc lang="en">The Amazing Spider-Man (2012)</desc>
-  </programme>
-  <programme start="20270103203000 -0600" stop="20270103220000 -0600" channel="boomerang-classic-jpuffle5">
+  <programme start="20270103190000 -0600" stop="20270103220000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">The Amazing Spider-Man (2012)</title>
     <sub-title lang="en">The Amazing Spider-Man (2012)</sub-title>
     <desc lang="en">The Amazing Spider-Man (2012)</desc>
   </programme>
   <programme start="20270103220000 -0600" stop="20270103223000 -0600" channel="boomerang-classic-jpuffle5">
+    <title lang="en">Boruto: Naruto Next Generations</title>
+  </programme>
+  <programme start="20270103223000 -0600" stop="20270103230000 -0600" channel="boomerang-classic-jpuffle5">
     <title lang="en">Boruto: Naruto Next Generations</title>
   </programme>
 </tv>

@@ -491,5 +491,114 @@ class RetryTests(unittest.TestCase):
             self.assertEqual(recovered["last_verified_at"], self.at.isoformat())
 
 
+class ProgrammeBlockTests(unittest.TestCase):
+    """Regression fixtures based on the January 1–3, 2027 source tables."""
+
+    def rows(self, date, body):
+        html = '<table><tr><th>Time</th><th>Show</th><th>Episode</th><th>Image</th></tr>' + body + '</table>'
+        with patch.object(monitor.build_epg, 'get_page_html', return_value=html):
+            return monitor.build_epg.get_schedule_rows_for_date(date)
+
+    @staticmethod
+    def spans(rows):
+        return monitor.build_epg.merge_repeated_blocks(sorted(rows, key=lambda r: r['start']))
+
+    @staticmethod
+    def clock(row):
+        return row['start'].strftime('%H:%M'), row['stop'].strftime('%H:%M')
+
+    def test_january_2_movies_and_following_episodes(self):
+        from datetime import date
+        rows = self.rows(date(2027, 1, 2), '''
+            <tr><td>5:30pm</td><td rowspan="5" colspan="2">Ghostbusters: Afterlife (2021)</td><td rowspan="5"></td></tr>
+            <tr><td>6:00pm</td></tr><tr><td>6:30pm</td></tr><tr><td>7:00pm</td></tr><tr><td>7:30pm</td></tr>
+            <tr><td>8:00pm</td><td rowspan="6" colspan="2">Spider-Man: Across the Spider-Verse (2023)</td><td rowspan="6"></td></tr>
+            <tr><td>8:30pm</td></tr><tr><td>9:00pm</td></tr><tr><td>9:30pm</td></tr><tr><td>10:00pm</td></tr><tr><td>10:30pm</td></tr>
+            <tr><td>11:00pm</td><td rowspan="2">Boruto: Naruto Next Generations</td><td>Rivals, Gather!</td><td></td></tr>
+            <tr><td>11:30pm</td><td>The Reason I Can't Lose</td><td></td></tr>''')
+        result = self.spans(rows)
+        self.assertEqual(len(result), 4)
+        self.assertEqual([self.clock(x) for x in result], [('16:30','19:00'), ('19:00','22:00'), ('22:00','22:30'), ('22:30','23:00')])
+        self.assertEqual([x['episode'] for x in result[2:]], ['Rivals, Gather!', "The Reason I Can't Lose"])
+
+    def test_january_1_to_2_explicit_continuation_and_repeat(self):
+        from datetime import date
+        first = self.rows(date(2027, 1, 1), '''
+            <tr><td>6:30pm</td><td rowspan="4" colspan="2">Happy Feet (2006)</td><td rowspan="4"></td></tr>
+            <tr><td>7:00pm</td></tr><tr><td>7:30pm</td></tr><tr><td>8:00pm</td></tr>
+            <tr><td>8:30pm</td><td rowspan="4" colspan="2">The Polar Express (2004)</td><td rowspan="4"></td></tr>
+            <tr><td>9:00pm</td></tr><tr><td>9:30pm</td></tr><tr><td>10:00pm</td></tr>
+            <tr><td>10:30pm</td><td rowspan="3" colspan="2">Happy Feet (2006)<br/>(continues until 12:30am)</td><td rowspan="3"></td></tr>
+            <tr><td>11:00pm</td></tr><tr><td>11:30pm</td></tr>''')
+        second = self.rows(date(2027, 1, 2), '''
+            <tr><td>12:00am</td><td colspan="2">Happy Feet (2006)<br/>(continued from 10:30pm)</td><td></td></tr>
+            <tr><td>12:30am</td><td rowspan="4" colspan="2">The Polar Express (2004)</td><td rowspan="4"></td></tr>
+            <tr><td>1:00am</td></tr><tr><td>1:30am</td></tr><tr><td>2:00am</td></tr>
+            <tr><td>2:30am</td><td>My Little Pony: Friendship is Magic</td><td>Winter Wrap Up</td></tr>''')
+        result = self.spans(first + second)
+        self.assertEqual(len(result), 5)
+        self.assertEqual([self.clock(x) for x in result], [('17:30','19:30'), ('19:30','21:30'), ('21:30','23:30'), ('23:30','01:30'), ('01:30','02:00')])
+        self.assertEqual((result[2]['show'], result[2]['episode']), ('Happy Feet (2006)', 'Happy Feet (2006)'))
+        # A missing or conflicting next-day note cannot bridge the pages.
+        self.assertEqual(self.clock(self.spans(first)[-1]), ('21:30','23:00'))
+        conflicting = [dict(second[0], show='Happy Feet (2006) (continued from 10:00pm)')] + second[1:]
+        self.assertEqual(len(self.spans(first + conflicting)), 6)
+
+    def test_distinct_cells_are_distinct_airings_even_with_identical_text(self):
+        from datetime import date
+        rows = self.rows(date(2027, 1, 3), '''
+            <tr><td>12:00am</td><td rowspan="4">Boruto: Naruto Next Generations</td><td></td></tr>
+            <tr><td>12:30am</td><td></td></tr><tr><td>1:00am</td><td></td></tr><tr><td>1:30am</td><td></td></tr>
+            <tr><td>2:00am</td><td>Fixture</td><td>Episode A</td></tr>
+            <tr><td>2:30am</td><td>Fixture</td><td>Episode A</td></tr>''')
+        self.assertEqual(len(self.spans(rows)), 6)
+
+    def test_long_episode_span_and_missing_next_day(self):
+        from datetime import date
+        rows = self.rows(date(2027, 1, 2), '''
+            <tr><td>10:00pm</td><td rowspan="4">Special</td><td rowspan="4">Long episode</td></tr>
+            <tr><td>10:30pm</td></tr><tr><td>11:00pm</td></tr><tr><td>11:30pm</td></tr>''')
+        later = self.rows(date(2027, 1, 4), '<tr><td>12:00am</td><td>Special</td><td>Long episode</td></tr>')
+        self.assertEqual([self.clock(x) for x in self.spans(rows + later)], [('21:00','23:00'), ('23:00','23:30')])
+        self.assertEqual(self.spans(rows + later)[0]['stop'].date(), date(2027, 1, 2))
+
+    def test_actual_xmltv_after_merge_and_previous_guide_replacement(self):
+        from datetime import date, timedelta
+        from zoneinfo import ZoneInfo
+        import os
+        import xml.etree.ElementTree as ET
+        now = datetime.now(ZoneInfo(monitor.build_epg.SCHEDULE_TIMEZONE))
+        rows = self.rows(now.date(), '''
+            <tr><td>5:30pm</td><td rowspan="5" colspan="2">Ghostbusters: Afterlife (2021)</td></tr>
+            <tr><td>6:00pm</td></tr><tr><td>6:30pm</td></tr><tr><td>7:00pm</td></tr><tr><td>7:30pm</td></tr>
+            <tr><td>8:00pm</td><td>Next</td><td>Episode</td></tr>''')
+        with tempfile.TemporaryDirectory() as temp:
+            cwd = Path.cwd()
+            try:
+                os.chdir(temp)
+                with patch.object(monitor.build_epg, 'get_schedule_rows_for_date', side_effect=lambda day: rows if day == now.date() else []):
+                    stats = monitor.build_epg.build_epg()
+                data = Path('epg.xml').read_bytes()
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(stats['programme_count'], 2)
+        first = ET.fromstring(data).find('programme')
+        self.assertEqual(first.findtext('title'), 'Ghostbusters: Afterlife (2021)')
+        start, stop = monitor.guide_spans(data)[0]
+        self.assertEqual(stop - start, timedelta(hours=2, minutes=30))
+        old = ET.fromstring(data)
+        film = old.find('programme')
+        second = ET.fromstring(ET.tostring(film))
+        split = monitor.build_epg.xmltv_datetime(start + timedelta(minutes=90))
+        film.set('stop', split)
+        second.set('start', split)
+        old.append(second)
+        combined = monitor.merge_verified_guide(data, ET.tostring(old), start)
+        self.assertEqual(len(monitor.guide_spans(combined)), 2)
+        self.assertEqual(monitor.guide_spans(combined)[0], (start, stop))
+        self.assertNotEqual(monitor.make_playlist(data).splitlines()[0], monitor.make_playlist(ET.tostring(old)).splitlines()[0])
+        self.assertEqual(monitor.make_playlist(data).splitlines()[-1], monitor.make_playlist(ET.tostring(old)).splitlines()[-1])
+
+
 if __name__ == "__main__":
     unittest.main()

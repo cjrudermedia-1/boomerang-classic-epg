@@ -168,7 +168,7 @@ def parse_span_value(value):
     return parsed_value
 
 
-def extract_table_grid(table):
+def extract_table_grid(table, include_origins=False):
     """
     Return table rows with rowspan and colspan values expanded.
 
@@ -178,7 +178,7 @@ def extract_table_grid(table):
     grid = []
     active_rowspans = {}
 
-    for tr in table.find_all("tr"):
+    for row_index, tr in enumerate(table.find_all("tr")):
         row = []
         col_index = 0
         cells = tr.find_all(["td", "th"])
@@ -186,7 +186,7 @@ def extract_table_grid(table):
         for cell in cells:
             while col_index in active_rowspans:
                 span = active_rowspans[col_index]
-                row.append(span["text"])
+                row.append(span["value"])
                 span["rows_left"] -= 1
 
                 if span["rows_left"] <= 0:
@@ -195,25 +195,28 @@ def extract_table_grid(table):
                 col_index += 1
 
             text = cell.get_text(" ", strip=True)
+            # For schedule parsing, preserve the source cell identity. A new
+            # episode cell is a new airing even if its text is identical/empty.
+            value = (text, (row_index, col_index)) if include_origins else text
 
             # These now safely handle malformed values such as '4""'.
             rowspan = parse_span_value(cell.get("rowspan"))
             colspan = parse_span_value(cell.get("colspan"))
 
             for offset in range(colspan):
-                row.append(text)
+                row.append(value)
 
                 if rowspan > 1:
                     active_rowspans[col_index + offset] = {
                         "rows_left": rowspan - 1,
-                        "text": text,
+                        "value": value,
                     }
 
             col_index += colspan
 
         while col_index in active_rowspans:
             span = active_rowspans[col_index]
-            row.append(span["text"])
+            row.append(span["value"])
             span["rows_left"] -= 1
 
             if span["rows_left"] <= 0:
@@ -239,29 +242,29 @@ def get_schedule_rows_for_date(date_obj):
     rows = []
     timed_rows = 0
 
-    for table in soup.find_all("table"):
+    for table_index, table in enumerate(soup.find_all("table")):
         header_text = table.get_text(" ", strip=True).lower()
 
         if "time" not in header_text or "show" not in header_text:
             continue
 
-        grid = extract_table_grid(table)
+        grid = extract_table_grid(table, include_origins=True)
 
         for row in grid:
             if len(row) < 2:
                 continue
 
-            if row[0].strip().lower() == "time":
+            if row[0][0].strip().lower() == "time":
                 continue
 
-            parsed_time = parse_time_to_24_hour(row[0])
+            parsed_time = parse_time_to_24_hour(row[0][0])
 
             if parsed_time is None:
                 continue
 
             timed_rows += 1
-            show = row[1].strip() if len(row) > 1 else ""
-            episode = row[2].strip() if len(row) > 2 else ""
+            show = row[1][0].strip()
+            episode = row[2][0].strip() if len(row) > 2 else ""
 
             if not show:
                 continue
@@ -282,6 +285,7 @@ def get_schedule_rows_for_date(date_obj):
                 "source_date": date_obj,
                 "show": show,
                 "episode": episode,
+                "block_id": (table_index, row[1][1], row[2][1] if len(row) > 2 else None),
             })
 
     if not timed_rows:
@@ -289,25 +293,82 @@ def get_schedule_rows_for_date(date_obj):
     return rows
 
 
-def merge_repeated_blocks(rows):
-    """
-    Remove adjacent duplicate rows while retaining separate episode entries.
-    """
-    merged = []
+CONTINUATION = re.compile(r"\s*\((continues until|continued from)\s+(\d{1,2}:\d{2}\s*(?:am|pm))\)\s*$", re.I)
+MAX_PROGRAMME = timedelta(hours=6)
+SLOT = timedelta(minutes=30)
 
-    for row in rows:
-        if (
-            merged
-            and row.get("source_date") == merged[-1].get("source_date")
-            and row["start"] - merged[-1]["start"] <= timedelta(hours=1)
-            and row["show"] == merged[-1]["show"]
-            and row["episode"] == merged[-1]["episode"]
-        ):
+
+def continuation_note(text):
+    """Separate explicit cross-page continuation annotations from a title."""
+    match = CONTINUATION.search(text)
+    if not match:
+        return text, None, None
+    return text[:match.start()].strip(), match.group(1).lower(), parse_time_to_24_hour(match.group(2))
+
+
+def source_clock(timestamp):
+    # Continuation annotations refer to the wiki clock, before the EPG shift.
+    original = timestamp - timedelta(hours=EPG_TIME_SHIFT_HOURS)
+    return original.hour, original.minute
+
+
+def join_page_continuation(prior, current):
+    """Join only a corroborated continuation, never separate repeat airings."""
+    title, direction, end_clock = continuation_note(prior["show"])
+    next_title, next_direction, start_clock = continuation_note(current["show"])
+    episode = continuation_note(prior["episode"])[0]
+    next_episode = continuation_note(current["episode"])[0]
+    if (
+        direction == "continues until" and next_direction == "continued from"
+        and title == next_title and episode == next_episode
+        and current["source_date"] - prior["source_date"] == timedelta(days=1)
+        and prior["stop"] == current["start"]
+        and start_clock == source_clock(prior["start"])
+        and end_clock == source_clock(current["stop"])
+        and current["stop"] - prior["start"] <= MAX_PROGRAMME
+    ):
+        return dict(prior, stop=current["stop"], show=title, episode=episode)
+    return None
+
+
+def merge_repeated_blocks(rows):
+    """Establish every slot's end, then combine only proven continuations."""
+    merged = []
+    for index, row in enumerate(rows):
+        start = row["start"]
+        next_row = rows[index + 1] if index + 1 < len(rows) else None
+        stop = next_row["start"] if next_row else start + SLOT
+        if next_row and next_row["source_date"] != row["source_date"] and stop - start > SLOT:
+            stop = start + SLOT
+        if stop - start > MAX_PROGRAMME:
+            stop = start + SLOT
+        if stop <= start:
             continue
 
-        merged.append(row)
+        block = dict(row, stop=stop)
+        prior = merged[-1] if merged else None
+        if (
+            prior and prior["stop"] == start
+            and prior["source_date"] == row["source_date"]
+            and row.get("block_id") is not None
+            and prior.get("block_id") == row["block_id"]
+            and prior["show"] == row["show"] and prior["episode"] == row["episode"]
+            and stop - prior["start"] <= MAX_PROGRAMME
+        ):
+            prior["stop"] = stop
+        else:
+            merged.append(block)
 
-    return merged
+    # Complete each page's row spans before matching the explicit notes on
+    # opposite sides of midnight. Without both notes, retain separate entries.
+    result = []
+    for block in merged:
+        joined = join_page_continuation(result[-1], block) if result else None
+        if joined:
+            result[-1] = joined
+        else:
+            result.append(block)
+    return result
 
 
 def xmltv_datetime(dt):
@@ -355,21 +416,9 @@ def build_epg():
 
     programme_count = 0
 
-    for index, row in enumerate(all_rows):
+    for row in all_rows:
         start = row["start"]
-
-        if index + 1 < len(all_rows):
-            next_row = all_rows[index + 1]
-            stop = next_row["start"]
-            # A later page cannot establish a missing prior day's end time.
-            if next_row["source_date"] != row["source_date"] and stop - start > timedelta(minutes=30):
-                stop = start + timedelta(minutes=30)
-        else:
-            stop = start + timedelta(minutes=30)
-
-        # Never stretch a programme across a missing schedule day.
-        if stop - start > timedelta(hours=6):
-            stop = start + timedelta(minutes=30)
+        stop = row["stop"]
         if stop <= start:
             continue
         if stop <= window_start:
